@@ -8,18 +8,21 @@
 
 Приложение для первых шагов в программировании: собирайте команды из блоков, рисуйте персонажей, создавайте истории и игры. Работает без интернета на Windows и Mac.
 
-Текущие выпуски: **ScratchJGET 1.3.2-jget.4 для Windows**, **1.3.2-jget.3 для Mac**. Прежнее название — J-GET Junior. ScratchJGET основан на открытом коде ScratchJr и общественного порта [ScratchJr-Desktop](https://github.com/jfo8000/ScratchJr-Desktop). Это самостоятельная модификация со своим названием и оформлением, не официальный выпуск ScratchJr.
+**ScratchJGET 1.3.2-jget.5 для Windows x64 и Mac с Apple Silicon.** В этом выпуске появились очки, случайные числа, «Стоп всё», надписи и ластик. Рабочая область занимает всю ширину окна, ожидание теперь задаётся в секундах.
 
-В выпуске **1.3.2-jget.4 для Windows** исправлен запуск при нечитаемой старой базе ScratchJr: можно выбрать «Начать с пустой библиотекой». Исходная папка остаётся на месте; старые проекты этот выбор не восстанавливает. [Изменения и ограничения .4](docs/RELEASE-NOTES-1.3.2-jget.4.md).
+[Пример игры с очками и инструкция по обновлению](docs/RELEASE-NOTES-1.3.2-jget.5.md) · [Все выпуски](https://github.com/user116RUS/J-GET-Junior/releases)
+
+Прежнее название приложения — J-GET Junior. Это самостоятельная модификация ScratchJr и общественного порта [ScratchJr-Desktop](https://github.com/jfo8000/ScratchJr-Desktop).
 
 ## Скачать и установить
 
 | Система | Файл | Установка |
 | --- | --- | --- |
 | Windows x64 | [Скачать ScratchJGET-Setup.exe](https://github.com/user116RUS/J-GET-Junior/releases/latest/download/ScratchJGET-Setup.exe) | Закройте приложение, запустите установщик и используйте ярлык «ScratchJGET». |
-| Mac .3: Intel / Apple Silicon через Rosetta | [Скачать приложение ZIP](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.3/ScratchJGET-1.3.2-jget.3-mac-Intel.zip) | Распакуйте архив и перенесите `ScratchJGET.app` в «Программы». |
+| Mac с Apple Silicon, macOS 13+ | [Скачать приложение ZIP](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.5/ScratchJGET-1.3.2-jget.5-mac-Apple-Silicon.zip) | Распакуйте ZIP и перенесите ScratchJGET.app в «Программы». |
+| Mac Intel, старый выпуск .3 | [Архив для Intel](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.3/ScratchJGET-1.3.2-jget.3-mac-Intel.zip) | Новые команды .5 в этой версии недоступны. |
 
-[Релиз Windows .4](https://github.com/user116RUS/J-GET-Junior/releases/tag/v1.3.2-jget.4) · [Что изменилось](docs/RELEASE-NOTES-1.3.2-jget.4.md) · [Релиз Mac .3](https://github.com/user116RUS/J-GET-Junior/releases/tag/v1.3.2-jget.3) · [Установка и совместимость](docs/JGET-RELEASE.md) · [Памятка для Windows](docs/Windows-класс.txt)
+Для работы с новыми блоками обновите все компьютеры в классе до .5. При пересохранении в старой версии проект может потерять новые команды.
 
 Перед обновлением закройте ScratchJGET, J-GET Junior и ScratchJr и сохраните копию всей папки с проектами. Для возврата к прежнему выпуску сохраняйте также старое приложение или установщик и восстанавливайте библиотеку из резервной копии. Сборки не имеют цифровой подписи издателя; при первом запуске система может показать предупреждение.
 
@@ -45,9 +48,11 @@
 
 ScratchJGET использует библиотеку прежней Classroom-сборки. На Windows исходный ScratchJr Desktop продолжает работать со своей старой библиотекой. Перед копированием библиотеки закройте все версии приложения.
 
+[Сборка для Apple Silicon и порядок обновлений](docs/UPDATES.md)
+
 ## Разработка
 
-Интерфейс написан на JavaScript и работает в Electron. Используются прежний Electron 1.8.2-beta.3 и SQL.js; это Intel-сборка для Mac и x64-сборка для Windows.
+Интерфейс написан на JavaScript и работает в Electron. Для Apple Silicon используется Electron 45.8.2 и сборка интерфейса через esbuild. Прежние упаковщики Intel Mac и Windows используют Electron 1.8.2-beta.3. Для хранения проектов используется SQL.js.
 
 Основные каталоги: `src/app/` — интерфейс и выполнение блоков; `src/main.js` — процесс Electron; `src/projectLibrary.js` и `src/databaseManager.js` — библиотека проектов; `scripts/` — упаковка; `test/` — регрессии.
 

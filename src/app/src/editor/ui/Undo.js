@@ -57,6 +57,7 @@ export default class Undo {
         if ((index + 1) <= buffer.length) {
             buffer.splice(index + 1, buffer.length);
         }
+        ScratchJr.updateScores();
         var data = Project.getUndo();
         for (var key in obj) {
             data[key] = obj[key];
@@ -283,6 +284,7 @@ export default class Undo {
         for (var j = 0; j < list.length; j++) {
             sc.recreateStrip(list[j]);
         }
+        ScratchJr.updateScores();
     }
 
     static copySprite (data, page, spr) {

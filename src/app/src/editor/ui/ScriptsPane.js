@@ -9,7 +9,7 @@ import Scroll from './Scroll';
 import Menu from '../blocks/Menu';
 import ScratchAudio from '../../utils/ScratchAudio';
 import {gn, localx, localy, newHTML, isTablet,
-    globalx, globaly, setCanvasSize, getDocumentHeight, frame} from '../../utils/lib';
+    globalx, globaly, setCanvasSize} from '../../utils/lib';
 
 let scroll = undefined;
 let watermark;
@@ -27,10 +27,20 @@ export default class ScriptsPane {
         var div = newHTML('div', 'scripts', parent);
         div.setAttribute('id', 'scripts');
         watermark = newHTML('div', 'watermark', div);
-        var h = Math.max(getDocumentHeight(), frame.offsetHeight);
-        setCanvasSize(div, div.offsetWidth, h - div.offsetTop);
+        const bar = gn('blockspalette');
+        div.style.top = (bar.offsetTop + bar.offsetHeight) + 'px';
+        div.style.bottom = '0';
         scroll = new Scroll(div, 'scriptscontainer', div.offsetWidth,
-            h - div.offsetTop, ScratchJr.getActiveScript, ScratchJr.getBlocks);
+            div.offsetHeight, ScratchJr.getActiveScript, ScratchJr.getBlocks);
+        // Keep the drop target and its scroll viewport in sync after a resize.
+        const resize = () => {
+            if (!div.offsetWidth || !div.offsetHeight) return;
+            setCanvasSize(scroll.contents, div.offsetWidth, div.offsetHeight);
+            scroll.repositionArrows(div.offsetHeight);
+            if (ScratchJr.stage && ScratchJr.stage.currentPage && ScratchJr.getActiveScript()) scroll.update();
+        };
+        window.addEventListener('resize', resize);
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(div);
     }
 
     static setActiveScript (sprname) {
@@ -45,6 +55,7 @@ export default class ScriptsPane {
             currentsc.owner.scriptsMouseDown(evt);
         };
         scroll.update();
+        ScratchJr.updateScores();
     }
 
     static runBlock (e, div) {

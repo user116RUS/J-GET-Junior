@@ -28,7 +28,7 @@ async function main () {
             toObject: svg => ({svg}),
             saveShape: node => node.svg
         },
-        Camera: {active: false},
+        Camera: {active: false}, Ghost: {drawOffscreen () {}},
         BlockSpecs: {loadCount: 0},
         IO: {requestFromServer () {}},
         Alert: {close () {}}
@@ -79,7 +79,7 @@ async function main () {
             removeChild () {},
             appendChild (node) { if (node) layer.svg = node.svg; }
         },
-        setZoomTo () {}
+        setZoomTo () { throw Error('Undo changed zoom'); }
     };
     const undo = services.PaintUndo = await load('painteditor/PaintUndo.js');
     const click = {preventDefault () {}, stopPropagation () {}};

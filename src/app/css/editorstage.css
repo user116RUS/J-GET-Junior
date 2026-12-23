@@ -432,3 +432,42 @@ p.stylelabel {
     margin-bottom: 0px;
     cursor: default;
 }
+
+.stopall {
+    position: absolute;
+    top: ${css_vh(1.15)};
+    left: ${css_vh(46.1)};
+    width: ${css_vh(6.7)};
+    height: ${css_vh(6.7)};
+    background: url('../assets/ui/stop1.svg') center / contain no-repeat;
+    cursor: pointer;
+}
+.stopall.presentationmode { left: auto; right: 7px; top: ${css_vh(9)}; }
+.stopall:active { transform: scale(.93); }
+.scores {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    pointer-events: none;
+    z-index: 999;
+    display: flex;
+    flex-wrap: wrap;
+}
+.score {
+    margin: 2px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: rgba(31,53,70,.92);
+    color: #ffda44;
+    font: bold 15px Arial;
+}
+.score .player {
+    color: white;
+    display: inline-block;
+    max-width: 90px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+}

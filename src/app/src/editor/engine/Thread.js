@@ -9,10 +9,13 @@ export default class Thread {
         this.oldblock = null;
         this.spr = s;
         this.audio = undefined;
+        this.scored = null;
+        this.rollBlock = null;
         this.stack = [];
         this.firstTime = true;
         this.count = -1;
         this.waitTimer = 0;
+        this.waitUntil = null;
         this.distance = -1;
         this.called = [];
         this.vector = {
@@ -25,10 +28,13 @@ export default class Thread {
     }
 
     clear () {
+        this.scored = null;
+        this.rollBlock = null;
         this.stack = [];
         this.firstTime = true;
         this.count = -1;
         this.waitTimer = 0;
+        this.waitUntil = null;
         this.vector = {
             x: 0,
             y: 0
@@ -46,12 +52,16 @@ export default class Thread {
         thread.oldblock = null;
         thread.spr = this.spr;
         thread.stack = this.stack;
+        thread.scored = this.scored;
+        thread.rollBlock = this.rollBlock;
+        thread.roll = this.roll;
         thread.firstTime = this.firstTime;
         thread.vector = {
             x: 0,
             y: 0
         };
         thread.waitTimer = 0;
+        thread.waitUntil = this.waitUntil;
         thread.distance = -1;
         thread.called = this.called;
         thread.isRunning = this.isRunning;
@@ -99,7 +109,7 @@ export default class Thread {
             break;
         case 'hop':
             var count = this.count;
-            var n = Number(b.getArgValue());
+            var n = Prims.number(this);
             count--;
             if (count > 0) {
                 var delta = 0;

@@ -439,10 +439,10 @@ export default class ScratchJr {
     static updateRunStopButtons () {
         var isOff = runtime.inactive();
         if (inFullscreen) {
-            gn('go').className = isOff ? 'go on presentationmode' : 'go off presentationmode';
+            gn('go').className = 'go on presentationmode';
             UI.updatePageControls();
         } else {
-            gn('go').className = isOff ? 'go on' : 'go off';
+            gn('go').className = 'go on';
             Grid.updateCursor();
         }
         if (ScratchJr.getSprite()) {
@@ -467,7 +467,31 @@ export default class ScratchJr {
     //  time = (new Date()) - 0;
     }
 
+    static updateScores () {
+        if (!stage || !stage.currentPage) return;
+        const page = stage.currentPage;
+        const board = gn('scores');
+        if (!board) return;
+        board.textContent = '';
+        for (const node of Array.from(page.div.children)) {
+            const sprite = node.owner;
+            if (!sprite || sprite.type !== 'sprite') continue;
+            const scripts = gn(sprite.id + '_scripts');
+            if (!scripts || !scripts.owner.getBlocks().some(b => b.blocktype.startsWith('score'))) continue;
+            const label = newHTML('span', 'score', board);
+            const name = newHTML('span', 'player', label);
+            name.textContent = sprite.name;
+            label.appendChild(document.createTextNode(' ★ ' + (sprite.score || 0)));
+        }
+    }
+
     static startGreenFlagThreads () {
+        for (const page of stage ? stage.pages : []) {
+            for (const node of Array.from(page.div.children)) {
+                if (node.owner && node.owner.type === 'sprite') node.owner.score = 0;
+            }
+        }
+        ScratchJr.updateScores();
         ScratchJr.resetSprites();
         ScratchJr.startCurrentPageStrips(['onflag', 'ontouch', 'ontouchsprite']);
     }
@@ -696,6 +720,14 @@ export default class ScratchJr {
     static setupKeypad () {
         keypad = newHTML('div', 'picokeyboard', frame);
         keypad.onmousedown = ScratchJr.eatEvent;
+        const dice = newHTML('button', 'random-number', keypad);
+        dice.onmousedown = e => {
+            ScratchJr.eatEvent(e);
+            activeFocus.random = !activeFocus.random;
+            if (activeFocus.random && !(Number(activeFocus.input.textContent) > 1)) activeFocus.setValue(6);
+            editfirst = true;
+            ScratchJr.showRange();
+        };
         var pad = newHTML('div', 'insidekeyboard', keypad);
         for (var i = 1; i < 10; i++) {
             ScratchJr.keyboardAddKey(pad, i, 'onekey');
@@ -712,44 +744,13 @@ export default class ScratchJr {
     	 	
     }
     
-    static isNumberPadKeyCode(e) {
-    	return (isFinite(event.key) || e.keyCode == 8 /*delete*/ || e.keyCode === 46 /*backspace*/);
-    }
-    static onNumberKeyDown(e) {
-    	
-    	
-    	if (ScratchJr.isNumberPadKeyCode(e) && document.getElementsByClassName('picokeyboard on').length > 0) {
-    	
-    	    e.preventDefault();
-			e.stopPropagation();
-			if (e.keyCode == 8 /*delete*/ || e.keyCode === 46 /*backspace*/) {
-				ScratchJr.numEditDelete();
-			} else {
-				const newChar = e.key;
-				var input = activeFocus.input;
-			
-				var val = input.textContent;
-				if (editfirst) {
-					editfirst = false;
-					val = '0';
-				}
-				
-				if (val == '0') {
-					val = newChar;
-				} else {
-					val += newChar;
-				}
-				if ((Number(val).toString() != 'NaN') && ((Number(val) > 99) || (Number(val) < -99))) {
-					ScratchAudio.sndFX('boing.wav');
-				} else {
-					activeFocus.setValue(val);
-
-				}
-			
-			}
-		
-    	}
-    	
+    static onNumberKeyDown (e) {
+        if (!keypad.classList.contains('on')) return;
+        const del = e.key === 'Backspace' || e.key === 'Delete';
+        if (!del && !/^[0-9]$/.test(e.key) && !(e.key === '-' && activeFocus.daddy.min < 0)) return;
+        ScratchJr.eatEvent(e);
+        if (del) ScratchJr.numEditDelete();
+        else ScratchJr.enterDigit(e.key);
     }
 
     static eatEvent (e) {
@@ -778,7 +779,11 @@ export default class ScratchJr {
         var b = ti.owner; // b is a BlockArg
         activeFocus = b;
         activeFocus.delta = delta;
-        b.oldvalue = ti.textContent;
+        b.oldvalue = b.argValue;
+        b.random = String(b.argValue)[0] === '?';
+        if (b.random) ti.textContent = b.argValue.slice(1);
+        ti.removeAttribute('data-range');
+        ScratchJr.showRange();
         activeFocus.div.className = 'numfield on';
         keypad.className = 'picokeyboard on';
         editfirst = true;
@@ -791,6 +796,12 @@ export default class ScratchJr {
         if (delta == 0) {
             ScratchJr.needsToScroll(b);
         }
+    }
+
+    static showRange () {
+        const dice = keypad.querySelector('.random-number');
+        dice.textContent = activeFocus.random ? 'От 1 до ' + Math.max(1, Math.floor(Math.abs(Number(activeFocus.input.textContent))) || 1) : 'Случайное число';
+        dice.setAttribute('aria-pressed', String(activeFocus.random));
     }
 
     static needsToScroll (b) {
@@ -829,14 +840,17 @@ export default class ScratchJr {
             ScratchAudio.sndFX('keydown.wav');
         }
         var c = t.textContent;
-        var input = activeFocus.input;
         if (!c) {
             if ((t.parentNode.className == 'onekey delete') || (t.className == 'onekey delete')) {
                 ScratchJr.numEditDelete();
             }
             return;
         }
-        var val = input.textContent;
+        ScratchJr.enterDigit(c);
+    }
+
+    static enterDigit (c) {
+        var val = activeFocus.input.textContent;
         if (editfirst) {
             editfirst = false;
             val = '0';
@@ -854,17 +868,18 @@ export default class ScratchJr {
             ScratchAudio.sndFX('boing.wav');
         } else {
             activeFocus.setValue(val);
+            ScratchJr.showRange();
         }
     }
 
     static setSpaceKey () {
-        keypad.childNodes[0].childNodes[9].className = 'onekey space';
-        keypad.childNodes[0].childNodes[9].childNodes[0].textContent = '';
+        keypad.querySelector('.insidekeyboard').childNodes[9].className = 'onekey space';
+        keypad.querySelector('.insidekeyboard').childNodes[9].childNodes[0].textContent = '';
     }
 
     static setMinusKey () {
-        keypad.childNodes[0].childNodes[9].className = 'onekey minus';
-        keypad.childNodes[0].childNodes[9].childNodes[0].textContent = '-';
+        keypad.querySelector('.insidekeyboard').childNodes[9].className = 'onekey minus';
+        keypad.querySelector('.insidekeyboard').childNodes[9].childNodes[0].textContent = '-';
     }
 
     static validateNumber (val) {
@@ -884,6 +899,7 @@ export default class ScratchJr {
             val = '0';
         }
         activeFocus.setValue(val);
+        ScratchJr.showRange();
     }
 
     static editDone () {
@@ -922,8 +938,8 @@ export default class ScratchJr {
         }
         val = ScratchJr.validateNumber(val);
         var ba = activeFocus;
-        activeFocus.setValue(parseFloat(val));
-        ba.argValue = val;
+        if (ba.random) val = '?' + Math.max(1, Math.min(99, Math.floor(Math.abs(val)) || 1));
+        activeFocus.setValue(val);
         if (ba.daddy && ba.daddy.div.parentNode.owner) {
             var spr = ba.daddy.div.parentNode.owner.spr;
             if (spr && spr.div.parentNode) {

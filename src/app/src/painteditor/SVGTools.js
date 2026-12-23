@@ -270,9 +270,78 @@ export default class SVGTools {
         }
     }
 
+    // The existing media pipeline uses btoa/atob. XML references keep Unicode lossless.
+    static ascii (xml) {
+        return xml.replace(/[^\x00-\x7f]/gu, c => '&#' + c.codePointAt(0) + ';');
+    }
+
+    static eraseStroke (layer, points, width) {
+        const radius = width / 2;
+        for (const shape of Array.from(layer.children)) {
+            if (shape.id === 'staticbkg' || shape.tagName === 'clipPath') continue;
+            const box = shape.getBBox();
+            const margin = radius + Number(shape.getAttribute('stroke-width')) / 2;
+            const inverse = shape.getCTM().inverse().multiply(Paint.root.getCTM());
+            const local = points.map(([x, y]) => {
+                const pt = Transform.point(x, y, inverse);
+                return [Math.round(pt.x - box.x), Math.round(pt.y - box.y)];
+            });
+            const intersects = local.some(([x, y], i) => {
+                const [px, py] = local[i ? i - 1 : 0];
+                return Math.max(px, x) >= -margin && Math.min(px, x) <= box.width + margin &&
+                    Math.max(py, y) >= -margin && Math.min(py, y) <= box.height + margin;
+            });
+            if (!intersects) continue;
+            const strokes = JSON.parse(shape.getAttribute('data-eraser') || '[]');
+            strokes.push({width, points: local.join(' ')});
+            shape.setAttribute('data-eraser', JSON.stringify(strokes));
+        }
+    }
+
+    // Only existing shapes receive a mask. New strokes can paint over erased areas.
+    // Keep definitions outside layer1 so selection, stacking and undo see only artwork.
+    static masks (layer, defs) {
+        defs.textContent = '';
+        let i = 0;
+        for (const shape of layer.querySelectorAll('[data-eraser]')) {
+            const id = 'jget-erase-' + (++i);
+            const box = shape.getBBox();
+            const mask = SVGTools.addChild(defs, 'mask', {
+                id, maskUnits: 'userSpaceOnUse', x: box.x - 100, y: box.y - 100,
+                width: box.width + 200, height: box.height + 200
+            });
+            SVGTools.addChild(mask, 'rect', {fill: 'white', x: box.x - 100, y: box.y - 100,
+                width: box.width + 200, height: box.height + 200});
+            for (const stroke of JSON.parse(shape.getAttribute('data-eraser'))) {
+                SVGTools.addChild(mask, 'polyline', {
+                    transform: 'translate(' + box.x + ',' + box.y + ')',
+                    fill: 'none', stroke: 'black', 'stroke-width': stroke.width,
+                    'stroke-linecap': 'round', 'stroke-linejoin': 'round', points: stroke.points
+                });
+            }
+            shape.setAttribute('mask', 'url(#' + id + ')');
+        }
+    }
+
+    static serializeArt (elem) {
+        const serializer = new XMLSerializer();
+        if (!elem.querySelector('[data-eraser]')) return serializer.serializeToString(elem);
+        // Attach the cropped copy briefly to measure its final SVG coordinates.
+        const holder = SVGTools.create(Paint.root, Paint.workspaceWidth, Paint.workspaceHeight);
+        const defs = SVGTools.addChild(holder, 'defs', {});
+        const copy = elem.cloneNode(true);
+        holder.appendChild(copy);
+        try {
+            SVGTools.masks(copy, defs);
+            return serializer.serializeToString(defs) + serializer.serializeToString(copy);
+        } finally {
+            holder.remove();
+        }
+    }
+
     static saveBackground (elem, w, h) {
         var serializer = new XMLSerializer();
-        var str = serializer.serializeToString(elem);
+        var str = SVGTools.serializeArt(elem);
         str = str.replace(/ href/g, ' xlink:href');
         var svgdata = '<svg xmlns="' + Paint.xmlns + '" xmlns:xlink="' + Paint.xmlnslink +
             '" viewBox= "0 0 ' + w + ' ' + h + '" width="' + w + 'px" height="' + h + 'px">';
@@ -280,7 +349,7 @@ export default class SVGTools {
         svgdata += serializer.serializeToString(comment);
         svgdata += str;
         svgdata += '</svg>';
-        return svgdata.replace(/></g, '>\n<');
+        return SVGTools.ascii(svgdata.replace(/></g, '>\n<'));
     }
 
     static cleanup (elem) {
@@ -305,7 +374,7 @@ export default class SVGTools {
         var box = SVGTools.calculateViewBox(elem);
         w = box.width;
         h = box.height;
-        var str = serializer.serializeToString(elem);
+        var str = SVGTools.serializeArt(elem);
         str = str.replace(/ href/g, ' xlink:href');
         var svgdata = '<svg xmlns="' + Paint.xmlns + '" xmlns:xlink="' + Paint.xmlnslink +
             '" viewBox= "0 0 ' + w + ' ' + h + '" width="' + w + 'px" height="' + h + 'px">';
@@ -313,7 +382,7 @@ export default class SVGTools {
         svgdata += serializer.serializeToString(comment);
         svgdata += str;
         svgdata += '</svg>';
-        return svgdata.replace(/></g, '>\n<');
+        return SVGTools.ascii(svgdata.replace(/></g, '>\n<'));
     }
 
     static calculateViewBox (elem) {
@@ -409,6 +478,14 @@ export default class SVGTools {
             return box;
         }
         switch (elem.tagName) {
+        case 'text': {
+            // Save operates on a detached SVG copy, where getBBox() returns zero.
+            const size = Number(elem.getAttribute('font-size'));
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.font = 'bold ' + size + 'px Arial';
+            return new Rectangle(Number(elem.getAttribute('x')), Number(elem.getAttribute('y')) - size,
+                Math.ceil(ctx.measureText(elem.textContent).width), Math.ceil(size * 1.3));
+        }
         case 'circle':
             box.x = elem.getAttribute('cx') - elem.getAttribute('r');
             box.y = elem.getAttribute('cy') - elem.getAttribute('r');
@@ -656,7 +733,7 @@ export default class SVGTools {
         var header = '<svg  xmlns="' + Paint.xmlns + '"' + ' viewBox= "0 0 ' + w + ' ' + h + '"' +
             ' width=' + '"' + w + 'px' + '"' + ' height=' + '"' + h + 'px' + '">';
         var svgdata = header + '\n' + serializer.serializeToString(copy) + '</svg>';
-        return 'data:image/svg+xml;base64,' + btoa(svgdata);
+        return 'data:image/svg+xml;base64,' + btoa(SVGTools.ascii(svgdata));
     }
 
     static getLayersAbove (p, index, w, h) {
@@ -669,7 +746,7 @@ export default class SVGTools {
             svgdata += serializer.serializeToString(p.childNodes[i]) + '\n';
         }
         svgdata += '</svg>';
-        return 'data:image/svg+xml;base64,' + btoa(svgdata);
+        return 'data:image/svg+xml;base64,' + btoa(SVGTools.ascii(svgdata));
     }
 
     /////////////////////////////

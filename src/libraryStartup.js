@@ -6,7 +6,7 @@ function openStartupLibrary(library, dialog, locale) {
   } catch (error) {
     if (error.code !== 'LEGACY_LIBRARY_INVALID') throw error;
     const russian = /^ru/i.test(locale);
-    const choice = dialog.showMessageBox({
+    const choice = (dialog.showMessageBoxSync || dialog.showMessageBox)({
       type: 'warning',
       title: 'ScratchJGET',
       message: russian

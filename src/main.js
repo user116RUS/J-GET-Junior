@@ -35,7 +35,7 @@ isDev = (isDev) || process.env.DEBUG_SCRATCHJR;
 /* eslint-disable import/no-extraneous-dependencies */  // --> OFF
 /* eslint-disable import/no-unresolved  */  // --> OFF
 
-const { app, dialog, BrowserWindow, BrowserView, ipcMain, Menu } = require('electron');  
+const { app, dialog, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 
 
 
@@ -93,13 +93,16 @@ const openStartupLibrary = require('./libraryStartup');
 
 
 
-const installing = require('electron-squirrel-startup');
-const secondaryInstance = !installing && app.makeSingleInstance(() => {
+const installing = process.platform === 'win32' && require('electron-squirrel-startup');
+const modern = !!app.requestSingleInstanceLock;
+function focusWindow() {
   if (win) {
     if (win.isMinimized()) win.restore();
     win.focus();
   }
-});
+}
+const secondaryInstance = !installing && (modern ? !app.requestSingleInstanceLock() : app.makeSingleInstance(focusWindow));
+if (modern) app.on('second-instance', focusWindow);
 if (installing || secondaryInstance) app.quit();
 
 // Keep a global reference of the window object, if you don't, the window will
@@ -119,21 +122,25 @@ function createWindow(openedDatabase) {
       height: 800,
       minHeight: 800,
       minWidth: 1000,
-      customVar: 'elephants',
-      isDebug: DEBUG
+      webPreferences: modern ? {
+        preload: path.join(__dirname, 'preload.js'),
+        sandbox: true, contextIsolation: true, nodeIntegration: false,
+        autoplayPolicy: 'no-user-gesture-required'
+      } : {}
     });
-
-  const view = new BrowserView({
-    title: 'ScratchJGET',
-    icon: `${__dirname}app/assets/icon/icon.png`,
-    webPreferences: {
-      nodeIntegration: false
-    },
-  });
+  if (modern) {
+    win.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
+    win.webContents.on('will-navigate', (event, target) => {
+      const dest = new URL(target);
+      if (dest.protocol !== 'file:' || path.dirname(url.fileURLToPath(dest)) !== path.join(__dirname, 'app')) {
+        event.preventDefault();
+      }
+    });
+  }
 
   dataStore = new ScratchJRDataStore(win);
   dataStore.databaseManager = openedDatabase;
-  win.setBrowserView(view);
+
 
 
   // and load the index.html of the app.
@@ -171,7 +178,7 @@ function createWindow(openedDatabase) {
       });
     } else if (result === 'paint') {
       const ru = /^ru/i.test(app.getLocale());
-      const choice = dialog.showMessageBox(win, {
+      const choice = (dialog.showMessageBoxSync || dialog.showMessageBox)(win, {
         type: 'question',
         message: ru ? 'Рисунок ещё открыт. Нажмите галочку в редакторе, чтобы добавить его в проект.'
                     : 'Your drawing is open. Use the check mark in the paint editor to add it to the project.',
@@ -196,7 +203,7 @@ function createWindow(openedDatabase) {
       win.webContents.send('save-before-close', false);
     }
   });
-  win.webContents.on('crashed', () => {
+  win.webContents.on(modern ? 'render-process-gone' : 'crashed', () => {
     reportCrash(new Error('ScratchJGET editor process stopped unexpectedly.'));
     win.close();
   });
@@ -265,6 +272,13 @@ app.on('ready', () => {
   }  
   
 
+  template.push({
+    label: 'Справка',
+    submenu: [{
+      label: 'Обновления ScratchJGET на GitHub…',
+      click: () => shell.openExternal('https://github.com/user116RUS/J-GET-Junior/releases')
+    }, {label: 'Версия ' + app.getVersion(), enabled: false}]
+  });
   const menu = Menu.buildFromTemplate(template);
   Menu.setApplicationMenu(menu);
   

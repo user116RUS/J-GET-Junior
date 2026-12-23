@@ -1,9 +1,11 @@
-ScratchJGET 1.3.2-jget.4 для Windows x64
+ScratchJGET 1.3.2-jget.5 для Windows x64
 
-Страница выпуска и контрольные суммы:
-https://github.com/user116RUS/J-GET-Junior/releases/tag/v1.3.2-jget.4
-Установщик:
-https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.4/ScratchJGET-Setup.exe
+Список опубликованных версий
+https://github.com/user116RUS/J-GET-Junior/releases
+
+Перед обновлением сделайте копию библиотеки. Для работы со счётом,
+случайными числами и ластиком используйте .5 на всех компьютерах.
+Подробности в resources/app/docs/RELEASE-NOTES-1.3.2-jget.5.md.
 
 Первый запуск
 

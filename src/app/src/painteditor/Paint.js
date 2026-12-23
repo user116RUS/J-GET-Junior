@@ -434,6 +434,7 @@ export default class Paint {
         Paint.selectButtonFromDiv(gn('painttools'), str);
         Paint.selectButtonFromDiv(gn('selectortools'), str);
         Paint.selectButtonFromDiv(gn('edittools'), str);
+        Paint.selectButtonFromDiv(gn('drawtools'), str);
         Paint.selectButtonFromDiv(gn('filltools'), str);
         if (gn('stamps')) {
             Paint.selectButtonFromDiv(gn('stamps'), str);
@@ -767,6 +768,9 @@ export default class Paint {
         var rightpal = newHTML('div', 'side', div);
         Paint.addSidePalette(rightpal, 'selectortools', ['select', 'rotate']);
         Paint.addSidePalette(rightpal, 'edittools', ['stamper', 'scissors']);
+        Paint.addSidePalette(rightpal, 'drawtools', ['lettering', 'eraser']);
+        gn('drawtools').querySelector('.lettering').title = 'Текст — нажмите на холст или на надпись';
+        gn('drawtools').querySelector('.eraser').title = 'Ластик — проведите по рисунку';
         Paint.addSidePalette(rightpal, 'filltools',
             (iOS.camera == '1' && Camera.available) ? ['camera', 'paintbucket'] : ['paintbucket']);
     }
@@ -989,6 +993,7 @@ export default class Paint {
         root.setAttribute('class', 'active3d');
         window.xform = Transform.getTranslateTransform();
         window.selxform = Transform.getTranslateTransform();
+        SVGTools.addChild(root, 'defs', {id: 'eraserMasks'});
         var layer = SVGTools.createGroup(root, 'layer1');
         layer.setAttribute('style', 'pointer-events:visiblePainted');
         SVGTools.createGroup(root, 'draglayer');

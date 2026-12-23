@@ -8,7 +8,7 @@ import Events from '../../utils/Events';
 import Localization from '../../utils/Localization';
 import ScratchAudio from '../../utils/ScratchAudio';
 import {gn, newHTML, scaleMultiplier,
-    getDocumentWidth, getDocumentHeight, setProps, newCanvas, frame} from '../../utils/lib';
+    getDocumentWidth, getDocumentHeight, setProps, frame} from '../../utils/lib';
 
 let selectedOne;
 let nativeJr = true;
@@ -111,8 +111,7 @@ export default class Library {
 
     static addThumbnails () {
         var div = gn('scrollarea');
-        Library.addEmptyThumb(div, (type == 'costumes') ? (118 * scaleMultiplier) : (120 * scaleMultiplier),
-            (type == 'costumes') ? (90 * scaleMultiplier) : (90 * scaleMultiplier));
+        Library.addEmptyThumb(div);
         var key = (type == 'costumes') ? 'usershapes' : 'userbkgs';
         // Student' assets
         var json = {};
@@ -126,8 +125,7 @@ export default class Library {
 
     static skipUserAssets () {
         var div = gn('scrollarea');
-        Library.addEmptyThumb(div, (type == 'costumes') ? (118 * scaleMultiplier) : (120 * scaleMultiplier),
-            (type == 'costumes') ? (90 * scaleMultiplier) : (90 * scaleMultiplier));
+        Library.addEmptyThumb(div);
         Library.addHR(div);
         Library.displayLibAssets((type == 'costumes') ? MediaLib.sprites : MediaLib.backgrounds);
     }
@@ -251,22 +249,24 @@ export default class Library {
         currentCtx.drawImage(img, 0, 0, img.width, img.height, ix, iy, iw, ih);
     }
 
-    static addEmptyThumb (parent, w, h) {
+    static addEmptyThumb (parent) {
         var tb = document.createElement('div');
         tb.setAttribute('class', 'assetbox off');
         tb.setAttribute('id', 'none');
         tb.fieldname = ((type == 'costumes') ?
             Localization.localize('LIBRARY_CHARACTER') : Localization.localize('LIBRARY_BACKGROUND'));
         tb.byme = 1;
-        var cnv = newCanvas(tb, 9 * scaleMultiplier, 7 * scaleMultiplier, w, h, {
-            position: 'relative'
-        });
-        var ctx = cnv.getContext('2d');
-        ctx.fillStyle = ScratchJr.stagecolor;
-        ctx.fillRect(0, 0, w, h);
+        tb.style.position = 'relative';
+        tb.title = type === 'costumes' ? 'Нарисовать персонажа' : 'Нарисовать фон';
+        tb.setAttribute('aria-label', tb.title);
+        const brush = newHTML('div', 'painticon', tb);
+        brush.style.cssText = 'float:none;position:absolute;top:26px;left:48px;width:68px;height:68px;margin:0;pointer-events:none';
         parent.appendChild(tb);
         tb.onmousedown = function (evt) {
-            Library.selectAsset(evt, tb);
+            evt.preventDefault();
+            evt.stopPropagation();
+            selectedOne = undefined;
+            Library.editResource(evt);
         };
     }
 

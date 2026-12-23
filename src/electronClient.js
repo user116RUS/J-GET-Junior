@@ -8,19 +8,13 @@
 /* eslint-disable import/no-extraneous-dependencies */  // --> OFF
 /* eslint-disable import/no-unresolved  */  // --> OFF
 
-const {ipcRenderer, webFrame, remote} = require('electron');
-
-
-// disable zooming inside of the browser.  This just messes up scratch jr
-webFrame.setVisualZoomLevelLimits(1, 1);
-webFrame.setLayoutZoomLevelLimits(0, 0);
-
-/* eslint-enable import/extensions */  // --> ON
-/* eslint-enable import/no-extraneous-dependencies */  // --> ON
-/* eslint-enable import/no-unresolved  */  // --> ON
-
-
-const DEBUG =   remote.getCurrentWebContents().browserWindowOptions.isDebug;  // grab the DEBUG variable from main. This is passed through the BrowserWindow creation
+const ipcRenderer = window.desktopIPC || require('electron').ipcRenderer;
+if (!window.desktopIPC) {
+    const {webFrame} = require('electron');
+    webFrame.setVisualZoomLevelLimits(1, 1);
+    webFrame.setLayoutZoomLevelLimits(0, 0);
+}
+const DEBUG = !window.desktopIPC && require('electron').remote.getCurrentWebContents().browserWindowOptions.isDebug;
 const DEBUG_FILEIO =  DEBUG && true;       // saving and loading user files
 const DEBUG_RESOURCEIO = DEBUG && false;  // files from the application directory
 const DEBUG_NYI = DEBUG && true;          // stuff not yet implemented

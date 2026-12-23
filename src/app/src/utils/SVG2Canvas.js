@@ -57,7 +57,12 @@ export default class SVG2Canvas {
         svgerror = false;
         setCanvasSize(spr.outline, spr.originalImg.width, spr.originalImg.height);
         var ctx = spr.outline.getContext('2d');
-        SVG2Canvas.drawImage(spr.svg, ctx);
+        if (spr.svg.querySelector('[data-eraser]')) {
+            // Use the rendered transparency for collision detection, including holes.
+            ctx.drawImage(spr.img, 0, 0);
+        } else {
+            SVG2Canvas.drawImage(spr.svg, ctx);
+        }
     }
 
     static drawLayers (svg, ctx, fcn) {
@@ -74,6 +79,36 @@ export default class SVG2Canvas {
     }
 
     static drawLayer (elem, ctx) {
+        if (!elem.hasAttribute('data-eraser')) return SVG2Canvas.drawUnmasked(elem, ctx);
+        // A thumbnail is drawn synchronously. Erase only from this object's own layer.
+        const layer = document.createElement('canvas');
+        layer.width = ctx.canvas.width;
+        layer.height = ctx.canvas.height;
+        const temp = layer.getContext('2d');
+        SVG2Canvas.drawUnmasked(elem, temp);
+        const mask = elem.ownerSVGElement.getElementById(elem.getAttribute('mask').slice(5, -1));
+        if (mask) {
+            temp.globalCompositeOperation = 'destination-out';
+            temp.lineCap = temp.lineJoin = 'round';
+            temp.strokeStyle = '#000';
+            for (const stroke of mask.querySelectorAll('polyline')) {
+                temp.save();
+                const m = stroke.transform.baseVal.consolidate().matrix;
+                temp.translate(m.e, m.f);
+                temp.lineWidth = Number(stroke.getAttribute('stroke-width'));
+                temp.beginPath();
+                for (let i = 0; i < stroke.points.length; i++) {
+                    const point = stroke.points.getItem(i);
+                    temp.lineTo(point.x, point.y);
+                }
+                temp.stroke();
+                temp.restore();
+            }
+        }
+        ctx.drawImage(layer, 0, 0);
+    }
+
+    static drawUnmasked (elem, ctx) {
         // svg no fill means black
         ctx.fillStyle = !elem.getAttribute('fill') ?
             'black' :
@@ -280,6 +315,7 @@ export default class SVG2Canvas {
             }
             SVGImage.draw(elem, targetPathElement, ctx);
             break;
+        case 'defs':
         case 'clipPath':
             break;
         case 'line':
@@ -384,8 +420,8 @@ export default class SVG2Canvas {
         ctx.font = kid.getAttribute('font-weight') + ' ' +
             kid.getAttribute('font-size') + 'px ' + kid.getAttribute('font-family');
         ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        ctx.fillText(kid.textContent, 0, 0);
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(kid.textContent, Number(kid.getAttribute('x')), Number(kid.getAttribute('y')));
     }
 
     static renderPath (spr, ctx) {

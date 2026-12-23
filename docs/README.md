@@ -1,10 +1,12 @@
 # Документация ScratchJGET
 
-- [Установка, обновление и совместимость: Windows .4, Mac .3](JGET-RELEASE.md).
+- [ScratchJGET .5 для Windows и Apple Silicon](RELEASE-NOTES-1.3.2-jget.5.md).
+- [Сборка и обновления](UPDATES.md).
+- [Предыдущие выпуски — Windows .4, Mac .3](JGET-RELEASE.md).
 - [Исправление запуска Windows в .4](RELEASE-NOTES-1.3.2-jget.4.md).
 - [Проверка Windows, упаковки и опубликованного EXE .4](release-checks/2026-11-17/release-jget4/README.md).
 - [Памятка для Windows](Windows-класс.txt).
-- [Установка на Mac](Mac-установка.txt).
+- [Установка на Mac Intel, выпуск .3](Mac-установка.txt).
 - [Источники и обработка звуков](SOUND-ASSETS.md).
 - [Скачать последний релиз](https://github.com/user116RUS/J-GET-Junior/releases/latest).
 

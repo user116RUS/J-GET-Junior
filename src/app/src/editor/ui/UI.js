@@ -698,12 +698,17 @@ export default class UI {
         div.setAttribute('id', 'stageframe');
         ScratchJr.stage = new Stage(div);
         Grid.init(div);
+        newHTML('div', 'scores', ScratchJr.stage.div).id = 'scores';
+        UI.creatTopBarClicky(div, 'stopall', 'stopall', ScratchJr.stopStripsFromTop);
+        gn('stopall').title = 'Стоп всё';
+        gn('stopall').setAttribute('aria-label', 'Остановить все программы');
         if (ScratchJr.isEditable()) {
             UI.creatTopBarClicky(div, 'addtext', 'addText', UI.addText);
             UI.creatTopBarClicky(div, 'setbkg', 'changeBkg', UI.addBackground);
         }
         UI.creatTopBarClicky(div, 'grid', 'gridToggle off', UI.switchGrid);
-        UI.creatTopBarClicky(div, 'go', 'go on', UI.toggleRun);
+        UI.creatTopBarClicky(div, 'go', 'go on', ScratchJr.runStrips);
+        gn('go').title = 'Начать заново';
         UI.creatTopBarClicky(div, 'resetall', 'resetall', UI.resetAllSprites);
         UI.creatTopBarClicky(div, 'full', 'fullscreen', ScratchJr.fullScreen);
         UI.toggleGrid(true);
@@ -720,15 +725,6 @@ export default class UI {
             ScratchJr.stopStripsFromTop(e);
         }
         ScratchJr.resetSprites();
-    }
-
-    static toggleRun (e) {
-        var isOff = ScratchJr.runtime.inactive();
-        if (isOff) {
-            ScratchJr.runStrips(e);
-        } else {
-            ScratchJr.stopStripsFromTop(e);
-        }
     }
 
     static switchGrid () {
@@ -801,7 +797,7 @@ export default class UI {
         var w = Math.min(getDocumentWidth(), frame.offsetWidth);
         var h = Math.max(getDocumentHeight(), frame.offsetHeight);
         frame.appendChild(gn('stage'));
-        var list = ['go', 'full'];
+        var list = ['go', 'full', 'stopall'];
         for (var i = 0; i < list.length; i++) {
             gn(list[i]).className = gn(list[i]).className + ' presentationmode';
             frame.appendChild(gn(list[i]));
@@ -823,8 +819,10 @@ export default class UI {
         var div = gn('stageframe');
         div.appendChild(gn('stage'));
         ScratchJr.stage.setStageScaleAndPosition(scaleMultiplier, 46, 74);
-        gn('go').className = 'go off nopresent';
+        gn('go').className = 'go on';
         div.appendChild(gn('go'));
+        gn('stopall').className = 'stopall';
+        div.appendChild(gn('stopall'));
         gn('full').className = 'fullscreen';
         div.appendChild(gn('full'));
         gn('stage').owner.currentZoom = 1;

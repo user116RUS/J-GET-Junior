@@ -85,6 +85,7 @@ export default class Transform {
         case 'clipPath':
             Transform.translateTo(elem.childNodes[0], xform);
             break;
+        case 'text':
         case 'image':
         case 'rect':
             var corner = Transform.point(Number(elem.getAttribute('x')), Number(elem.getAttribute('y')), xform.matrix);
@@ -405,6 +406,7 @@ export default class Transform {
         case 'clipPath':
             // it is done in the image processing
             break;
+        case 'text':
         case 'image':
         case 'rect':
             c = SVGTools.getBoxCenter(node);

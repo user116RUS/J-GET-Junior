@@ -364,6 +364,7 @@ export default class Ghost {
     //////////////////////////////////////////////////
 
     static drawOffscreen () {
+        if (gn('eraserMasks')) SVGTools.masks(gn('layer1'), gn('eraserMasks'));
         setCanvasSize(
             maskCanvas,
             Math.round(Number(Paint.root.getAttribute('width')) * Paint.currentZoom),

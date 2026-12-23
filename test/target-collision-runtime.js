@@ -170,6 +170,65 @@ async function main () {
     assert.strictEqual(runtime.inactive(), true);
     runtime.stopThreads();
 
+    // Score changes are once per contact, while older commands still repeat.
+    editor.updateScores = () => {};
+    editor.stopStrips = () => runtime.stopThreads();
+    const command = (type, arg, next = null) => ({
+        blocktype: type, next, getArgValue: () => arg, highlight () {}, unhighlight () {},
+        findFirst () { return this; }
+    });
+    for (const type of ['ontouch', 'ontouchsprite']) {
+        const collision = hat(type, target.id);
+        collision.next = command('scoreadd', 3, collision.next);
+        actor.score = 0;
+        other.hit = false;
+        target.hit = true;
+        const before = actor.runs;
+        runtime.addRunScript(actor, collision);
+        ticks(100);
+        assert.strictEqual(actor.score, 3);
+        assert(actor.runs > before + 1, 'continuous contact still repeats non-score commands');
+        target.hit = false;
+        ticks(6);
+        target.hit = true;
+        ticks(30);
+        assert.strictEqual(actor.score, 6);
+        runtime.stopThreads();
+    }
+    runtime.addRunScript(actor, command('scoreset', 80, command('scoreadd', 25)));
+    runtime.addRunScript(other, command('scoreadd', -1));
+    ticks(2);
+    assert.strictEqual(actor.score, 99);
+    assert.strictEqual(other.score, 0);
+    runtime.addRunScript(actor, command('scorereset', null, command('stopall')));
+    runtime.addRunScript(other, command('scoreadd', 5));
+    ticks(2);
+    assert.strictEqual(actor.score, 0);
+    assert.strictEqual(other.score, 0);
+    assert.strictEqual(runtime.threadsRunning.length, 0);
+
+    let clock = 225;
+    context.performance = {now: () => clock};
+    for (const seconds of [0.5, 1, 2, 99]) {
+        const previous = actor.runs;
+        runtime.addRunScript(actor, command('waitseconds', seconds, command('count')));
+        ticks(1);
+        clock += seconds * 1000 - 1;
+        ticks(5);
+        assert.strictEqual(actor.runs, previous, 'a pause cannot finish too early');
+        clock += 1;
+        ticks(1);
+        assert.strictEqual(actor.runs, previous + 1, 'a delayed tick completes an elapsed pause');
+        runtime.stopThreads();
+    }
+    const roll = {thisblock: command('scoreadd', '?6')};
+    vm.runInContext('Math.random = () => 0', context);
+    assert.strictEqual(Prims.number(roll), 1);
+    vm.runInContext('Math.random = () => 0.99999', context);
+    assert.strictEqual(Prims.number(roll), 1, 'one random value for a multi-tick command');
+    assert.strictEqual(Prims.number({thisblock: roll.thisblock}), 6, 'inclusive upper endpoint');
+    console.log('PASS scores, contact rearming, stop all, random values and wait units');
+
     nodes.actor_scripts = {owner: {getBlocksType: types => [selected, any, flag].filter(b => types.includes(b.blocktype))}};
     const stage = Object.assign(Object.create(Stage.prototype), {currentPage: firstPage});
     stage.loadPageThreads();

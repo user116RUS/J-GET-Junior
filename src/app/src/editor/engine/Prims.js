@@ -37,6 +37,10 @@ export default class Prims {
         Prims.table.bigger = Prims.Bigger;
         Prims.table.smaller = Prims.Smaller;
         Prims.table.wait = Prims.Wait;
+        Prims.table.waitseconds = Prims.Wait;
+        Prims.table.scoreadd = Prims.Score;
+        Prims.table.scoreset = Prims.Score;
+        Prims.table.scorereset = Prims.Score;
         Prims.table.caretcmd = Prims.Ignore;
         Prims.table.caretstart = Prims.Ignore;
         Prims.table.caretend = Prims.Ignore;
@@ -141,8 +145,7 @@ export default class Prims {
     }
 
     static GotoPage (strip) {
-        var b = strip.thisblock;
-        var n = Number(b.getArgValue());
+        var n = Number(strip.thisblock.getArgValue());
         if (strip.count < 0) {
             strip.count = 2; // delay for a 10th of a second
             Prims.setTime(strip);
@@ -167,12 +170,8 @@ export default class Prims {
 
     static Repeat (strip) {
         var b = strip.thisblock;
-        var n = Number(b.getArgValue());
-        if (n < 1) {
-            n = 1;
-        }
         if (b.repeatCounter < 0) {
-            b.repeatCounter = n;
+            b.repeatCounter = Math.max(1, Prims.number(strip));
         }
         if (b.repeatCounter == 0) {
             b.repeatCounter = -1;
@@ -190,9 +189,44 @@ export default class Prims {
         strip.thisblock = strip.thisblock.next;
     }
 
+    // An animation spans many ticks. Roll once per execution, including inside loops.
+    static number (strip) {
+        const block = strip.thisblock;
+        const value = block.getArgValue();
+        if (typeof value !== 'string' || value[0] !== '?') return Number(value);
+        if (strip.rollBlock !== block) {
+            const max = Math.min(99, Math.max(1, Math.floor(Number(value.slice(1))) || 1));
+            strip.roll = 1 + Math.floor(Math.random() * max);
+            strip.rollBlock = block;
+        }
+        return strip.roll;
+    }
+
+    static Score (strip) {
+        const block = strip.thisblock;
+        const sprite = strip.spr;
+        if (!strip.scored || !strip.scored.has(block)) {
+            const value = block.blocktype === 'scorereset' ? 0 : Prims.number(strip);
+            const base = block.blocktype === 'scoreadd' ? sprite.score || 0 : 0;
+            const next = Math.max(0, Math.min(99, Math.round(base + value) || 0));
+            if (sprite.score !== next) {
+                sprite.score = next;
+                ScratchJr.updateScores();
+            }
+            if (strip.scored) strip.scored.add(block);
+        }
+        strip.thisblock = block.next;
+    }
+
     static Wait (strip) {
-        var n = strip.thisblock.getArgValue();
-        strip.waitTimer = Math.round(n * 3.125); // thenth of a second
+        const duration = Prims.number(strip);
+        if (strip.thisblock.blocktype === 'wait') {
+            // Legacy runtime callers use tenths. Loaded projects normalize to waitseconds.
+            strip.waitTimer = Math.round(duration * 100 / 32);
+        } else {
+            // A delayed frame should not add another frame's worth of waiting.
+            strip.waitUntil = performance.now() + duration * 1000;
+        }
         Prims.setTime(strip);
         strip.thisblock = strip.thisblock.next;
     }
@@ -222,8 +256,7 @@ export default class Prims {
 
     static hopTo (strip) {
         var s = strip.spr;
-        var b = strip.thisblock;
-        var n = Number(b.getArgValue());
+        var n = Prims.number(strip);
         var count = strip.count;
         count--;
         if (count < 0) {
@@ -253,7 +286,7 @@ export default class Prims {
     }
 
     static Down (strip) {
-        var num = Number(strip.thisblock.getArgValue()) * 24;
+        var num = Prims.number(strip) * 24;
         var distance = Math.abs(num);
         if (num == 0) {
             strip.thisblock = strip.thisblock.next;
@@ -279,7 +312,7 @@ export default class Prims {
     }
 
     static Up (strip) {
-        var num = Number(strip.thisblock.getArgValue()) * 24;
+        var num = Prims.number(strip) * 24;
         var distance = Math.abs(num);
         if (num == 0) {
             strip.thisblock = strip.thisblock.next;
@@ -303,7 +336,7 @@ export default class Prims {
 
     static Forward (strip) {
         var s = strip.spr;
-        var num = Number(strip.thisblock.getArgValue()) * 24;
+        var num = Prims.number(strip) * 24;
         var distance = Math.abs(num);
         if (s.flip) {
             s.flip = false;
@@ -331,7 +364,7 @@ export default class Prims {
 
     static Back (strip) {
         var s = strip.spr;
-        var num = Number(strip.thisblock.getArgValue()) * 24;
+        var num = Prims.number(strip) * 24;
         var distance = Math.abs(num);
         if (!s.flip) {
             s.flip = true;
@@ -362,7 +395,7 @@ export default class Prims {
     static moveAtSpeed (strip) {
         var s = strip.spr;
         var distance = strip.distance;
-        var num = Number(strip.thisblock.getArgValue()) * 12; // 1/2 cell size since vector is double
+        var num = Prims.number(strip) * 12; // 1/2 cell size since vector is double
         var vector = Vector.scale(strip.vector, s.speed * Math.abs(num) / num);
         distance -= Math.abs(Vector.len(vector));
         if (distance < 0) {
@@ -384,7 +417,7 @@ export default class Prims {
 
     static Right (strip) {
         var s = strip.spr;
-        var num = Number(strip.thisblock.getArgValue()) * 30;
+        var num = Prims.number(strip) * 30;
         if (strip.count < 0) {
             strip.count = Math.floor(Math.abs(num) / s.speed * 0.25);
             strip.angleStep = s.speed * 4 * Math.abs(num) / num;
@@ -403,7 +436,7 @@ export default class Prims {
 
     static Left (strip) {
         var s = strip.spr;
-        var num = Number(strip.thisblock.getArgValue()) * 30;
+        var num = Prims.number(strip) * 30;
         if (strip.count < 0) {
             strip.count = Math.floor(Math.abs(num) / s.speed * 0.25);
             strip.angleStep = -s.speed * 4 * Math.abs(num) / num;
@@ -472,7 +505,7 @@ export default class Prims {
 
     static Grow (strip) {
         var s = strip.spr;
-        var n = Number(strip.thisblock.getArgValue());
+        var n = Prims.number(strip);
         if (strip.count < 0) {
             strip.distance = Number(s.scale) + (10 * n * s.defaultScale) / 100;
             strip.distance = Math.round(strip.distance * 1000) / 1000;
@@ -497,7 +530,7 @@ export default class Prims {
 
     static Shrink (strip) {
         var s = strip.spr;
-        var n = Number(strip.thisblock.getArgValue());
+        var n = Prims.number(strip);
         if (strip.count < 0) {
             strip.distance = s.scale - (10 * n * s.defaultScale) / 100;
             strip.distance = Math.round(strip.distance * 1000) / 1000;
@@ -565,18 +598,21 @@ export default class Prims {
     }
 
     static OnTouch (strip) {
-        var s = strip.spr;
-        if (s.touchingAny()) {
-            strip.stack.push(strip.firstBlock);
-            strip.thisblock = strip.thisblock.next;
-        }
-        strip.waitTimer = tinterval;
+        Prims.contact(strip, strip.spr.touchingAny());
     }
 
     static OnTouchSprite (strip) {
-        if (strip.spr.touchingSprite(strip.thisblock.getArgValue())) {
+        Prims.contact(strip, strip.spr.touchingSprite(strip.thisblock.getArgValue()));
+    }
+
+    static contact (strip, touching) {
+        // Preserve repeating movement and sounds. Only score blocks are latched.
+        if (touching) {
+            if (!strip.scored) strip.scored = new Set();
             strip.stack.push(strip.firstBlock);
             strip.thisblock = strip.thisblock.next;
+        } else {
+            strip.scored = null;
         }
         strip.waitTimer = tinterval;
     }
@@ -596,7 +632,10 @@ export default class Prims {
             var newthreads = [];
             for (var i in receivers) {
                 pair = receivers[i];
-                newthreads.push(ScratchJr.runtime.restartThread(pair[0], pair[1], true));
+                const receiver = ScratchJr.runtime.restartThread(pair[0], pair[1], true);
+                // A score awarded via a broadcast still belongs to this contact.
+                receiver.scored = strip.scored;
+                newthreads.push(receiver);
             }
             strip.firstTime = false;
             strip.called = newthreads;

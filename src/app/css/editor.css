@@ -1353,3 +1353,29 @@ p.textsprite {
 }
 .sound-palette-button:disabled { opacity: 0.35; cursor: default; }
 .sound-palette-button:focus { outline: 2px solid #1678b0; outline-offset: 1px; }
+
+.numfield[data-seconds] h3:after { content: ' с'; font-size: .8em; }
+.random-number {
+    position: absolute;
+    bottom: 100%;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 6px 0;
+    background: white;
+    color: #116593;
+    border: 2px solid #3096ca;
+    border-radius: 12px;
+    font: bold 15px Arial;
+    cursor: pointer;
+}
+.random-number[aria-pressed=true] { color: white; background: #116593; }
+.random-number:before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 5px;
+    background: url('../assets/ui/dice.svg') center / contain no-repeat;
+    vertical-align: middle;
+}
+.numfield h3[data-range] { color: #116593; font-size: 13px; font-weight: bold; }

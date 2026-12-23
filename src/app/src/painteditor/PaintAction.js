@@ -69,6 +69,15 @@ export default class PaintAction {
         if (evt.touches && (evt.touches.length > 1)) {
             return;
         }
+        if (Paint.mode === 'lettering' || Paint.mode === 'eraser') {
+            if (!Paint.root.contains(evt.target) && evt.target.id !== 'maincanvas') return;
+            evt.preventDefault();
+            evt.stopPropagation();
+            const point = PaintAction.getScreenPt(evt);
+            if (Paint.mode === 'lettering') PaintAction.editText(evt.target, point);
+            else PaintAction.erase(point);
+            return;
+        }
         PaintAction.clearDragGroup();
         dragging = false;
         var mt = PaintAction.getMouseTarget(evt);
@@ -88,6 +97,89 @@ export default class PaintAction {
         PaintAction.clearEvents();
         cmdForMouseDown[Paint.mode](evt);
         PaintAction.setEvents();
+    }
+
+    static editText (target, pt) {
+        const existing = target.tagName === 'text' ? target : null;
+        const form = document.createElement('form');
+        form.className = 'paint-caption';
+        form.innerHTML = '<input aria-label="Текст" placeholder="Напишите текст" maxlength="60" required>' +
+            '<select aria-label="Размер букв"></select><input type="color" aria-label="Цвет">' +
+            '<button type="submit" title="Применить">✓</button><button type="button" title="Отмена">×</button>';
+        const [field, size, color, , cancel] = form.elements;
+        for (const n of [12, 16, 20, 24, 32, 40, 48, 64, 80]) size.add(new Option(n, n));
+        field.value = existing ? existing.textContent : '';
+        size.value = existing ? existing.getAttribute('font-size') : '32';
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.fillStyle = existing ? existing.getAttribute('fill') : Paint.fillcolor;
+        color.value = ctx.fillStyle;
+        const overlay = document.createElement('div');
+        overlay.className = 'caption-overlay';
+        overlay.appendChild(form);
+        Paint.frame.appendChild(overlay);
+        overlay.onmousedown = e => {
+            e.stopPropagation();
+            if (e.target === overlay) overlay.remove();
+        };
+        cancel.onclick = () => overlay.remove();
+        field.focus();
+        field.select();
+        form.onkeydown = e => {
+            e.stopPropagation();
+            if (e.key === 'Escape') overlay.remove();
+        };
+        form.onsubmit = e => {
+            e.preventDefault();
+            const value = field.value.trim();
+            if (!value) return;
+            const text = existing || SVGTools.addChild(gn('layer1'), 'text', {
+                id: getIdFor('caption'), 'font-family': 'Arial', 'font-weight': 'bold'
+            });
+            ctx.font = 'bold ' + size.value + 'px Arial';
+            if (ctx.measureText(value).width > Paint.workspaceWidth) {
+                if (!existing) text.remove();
+                field.setCustomValidity('Надпись шире холста. Уменьшите размер букв или сократите текст.');
+                field.reportValidity();
+                form.oninput = () => field.setCustomValidity('');
+                return;
+            }
+            text.textContent = value;
+            text.setAttribute('fill', color.value);
+            text.setAttribute('font-size', size.value);
+            const x = existing ? Number(text.getAttribute('x')) : pt.x;
+            const y = existing ? Number(text.getAttribute('y')) : pt.y;
+            const width = text.getComputedTextLength();
+            text.setAttribute('x', Math.max(0, Math.min(x, Paint.workspaceWidth - width)));
+            text.setAttribute('y', Math.max(+size.value, Math.min(y, Paint.workspaceHeight - size.value / 4)));
+            overlay.remove();
+            PaintUndo.record();
+            Ghost.drawOffscreen();
+        };
+    }
+
+    static erase (start) {
+        const layer = gn('layer1');
+        const width = Math.max(6, Paint.strokewidth * 3);
+        const points = [];
+        const preview = SVGTools.addChild(gn('draglayer'), 'polyline', {
+            fill: 'none', stroke: '#F5F2F7', 'stroke-width': width,
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none'
+        });
+        function add (pt) {
+            points.push([Math.round(pt.x), Math.round(pt.y)]);
+            preview.setAttribute('points', points.join(' '));
+        }
+        add(start);
+        add(start);
+        window.onmousemove = e => add(PaintAction.getScreenPt(e));
+        window.onmouseup = e => {
+            add(PaintAction.getScreenPt(e));
+            preview.remove();
+            PaintAction.clearEvents();
+            SVGTools.eraseStroke(layer, points, width);
+            Ghost.drawOffscreen();
+            PaintUndo.record();
+        };
     }
 
     static clearDragGroup () {

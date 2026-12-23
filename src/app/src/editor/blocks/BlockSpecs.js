@@ -82,6 +82,7 @@ export default class BlockSpecs {
         BlockSpecs.yellowCmd = BlockSpecs.getImageFrom('assets/blocks/yellowCmd', 'svg');
         BlockSpecs.yellowCmdH = BlockSpecs.getImageFrom('assets/blocks/eh/yellowCmdH');
 
+        BlockSpecs.redCmd = BlockSpecs.getImageFrom('assets/blocks/score', 'svg');
         BlockSpecs.redEnd = BlockSpecs.getImageFrom('assets/blocks/endshort', 'svg');
         BlockSpecs.redEndH = BlockSpecs.getImageFrom('assets/blocks/eh/stopH');
 
@@ -180,8 +181,8 @@ export default class BlockSpecs {
             ['forward', 'back', 'up', 'down', 'right', 'left', 'hop', 'home'],
             ['say', 'space', 'grow', 'shrink', 'same', 'space', 'hide', 'show'],
             [],
-            ['wait', 'stopmine', 'setspeed', 'repeat'],
-            ['endstack', 'forever']];
+            ['waitseconds', 'stopmine', 'setspeed', 'repeat'],
+            ['endstack', 'forever', 'scoreadd', 'scoreset', 'scorereset', 'stopall']];
     }
 
     ///////////////////////////////
@@ -240,8 +241,8 @@ export default class BlockSpecs {
                 BlockSpecs.blueCmd, 'n', 2, BlockSpecs.blueCmdH, -15, 15, BlockSpecs.cmdS],
 
 
-            'wait': ['wait', BlockSpecs.getImageFrom('assets/blockicons/Wait', 'svg'),
-                BlockSpecs.orangeCmd, 'n', 10, BlockSpecs.orangeCmdH, 0, 50, BlockSpecs.cmdS],
+            'waitseconds': ['waitseconds', BlockSpecs.getImageFrom('assets/blockicons/Wait', 'svg'),
+                BlockSpecs.orangeCmd, 'n', 1, BlockSpecs.orangeCmdH, 0, 99, BlockSpecs.cmdS],
             'setspeed': ['setspeed', speeds, BlockSpecs.orangeCmd, 'd', 1,
                 BlockSpecs.orangeCmdH, null, null, BlockSpecs.cmdS],
             'stopmine': ['stopmine', BlockSpecs.getImageFrom('assets/blockicons/Stop', 'svg'),
@@ -265,6 +266,14 @@ export default class BlockSpecs {
                 BlockSpecs.limeCmd, 's', 'pop.mp3', BlockSpecs.limeCmdH, null, null, BlockSpecs.cmdS],
             'playusersnd': ['playusersnd', BlockSpecs.getImageFrom('assets/blockicons/Microphone', 'svg'),
                 BlockSpecs.limeCmd, 'r', '1', BlockSpecs.limeCmdH, null, null, BlockSpecs.cmdS],
+            'scoreadd': ['scoreadd', BlockSpecs.getImageFrom('assets/blockicons/scoreadd', 'svg'),
+                BlockSpecs.redCmd, 'n', 1, BlockSpecs.orangeCmdH, -99, 99, BlockSpecs.cmdS],
+            'scoreset': ['scoreset', BlockSpecs.getImageFrom('assets/blockicons/scoreset', 'svg'),
+                BlockSpecs.redCmd, 'n', 0, BlockSpecs.orangeCmdH, 0, 99, BlockSpecs.cmdS],
+            'scorereset': ['scorereset', BlockSpecs.getImageFrom('assets/blockicons/scorereset', 'svg'),
+                BlockSpecs.redCmd, null, null, BlockSpecs.orangeCmdH, null, null, BlockSpecs.cmdS],
+            'stopall': ['stopall', BlockSpecs.getImageFrom('assets/blockicons/stopall', 'svg'),
+                BlockSpecs.redEnd, null, null, BlockSpecs.redEndH, null, null, BlockSpecs.endS],
             'endstack': ['endstack', null, BlockSpecs.redEnd, null, null,
                 BlockSpecs.redEndH, null, null, BlockSpecs.endS],
             'forever': ['forever', BlockSpecs.getImageFrom('assets/blockicons/Forever', 'svg'),
@@ -309,7 +318,10 @@ export default class BlockSpecs {
             'left': Localization.localize('BLOCK_DESC_TURN_LEFT'),
             'right': Localization.localize('BLOCK_DESC_TURN_RIGHT'),
             'hop': Localization.localize('BLOCK_DESC_HOP'),
-            'wait': Localization.localize('BLOCK_DESC_WAIT'),
+            'waitseconds': 'Ждать указанное число секунд',
+            'scoreadd': 'Изменить очки на число (при касании один раз)',
+            'scoreset': 'Установить очки персонажа от 0 до 99',
+            'scorereset': 'Сбросить очки персонажа до нуля',
             'setspeed': Localization.localize('BLOCK_DESC_SET_SPEED'),
             'stopmine': Localization.localize('BLOCK_DESC_STOP', {
                 CHARACTER_NAME: spr.name ? spr.name : spr.str
@@ -325,9 +337,7 @@ export default class BlockSpecs {
             }),
             'playusersnd': Localization.localize('BLOCK_DESC_PLAY_RECORDED_SOUND'),
             'endstack': Localization.localize('BLOCK_DESC_END'),
-            'stopall': Localization.localize('BLOCK_DESC_STOP', {
-                CHARACTER_NAME: spr.name ? spr.name : ''
-            }),
+            'stopall': 'Остановить все программы',
             'forever': Localization.localize('BLOCK_DESC_REPEAT_FOREVER'),
             'gotopage': Localization.localize('BLOCK_DESC_GO_TO_PAGE', {
                 PAGE: str

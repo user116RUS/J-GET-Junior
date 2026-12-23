@@ -640,7 +640,7 @@ export default class Scripts {
         var b = null;
         var loops = ['repeat'];
         for (var i = 0; i < list.length; i++) {
-            if (!BlockSpecs.defs[list[i][0]]) {
+            if (list[i][0] !== 'wait' && !BlockSpecs.defs[list[i][0]]) {
                 continue;
             }
             switch (list[i][0]) {
@@ -697,6 +697,11 @@ export default class Scripts {
     recreateBlock (data) {
         var op = data[0];
         var val = data[1] == 'null' ? null : data[1];
+        // Historical projects store tenths. The editor always works in seconds.
+        if (op === 'wait') {
+            op = 'waitseconds';
+            val = Number(val) / 10;
+        }
         var dx = data[2];
         var dy = data[3];
         var spec = BlockSpecs.defs[op].concat();

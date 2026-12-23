@@ -127,7 +127,7 @@ export default class BlockArg {
     addNumArg () {
         var str = this.argValue.toString();
         if (this.daddy.inpalette) {
-            return this.addLabel(str, false);
+            return this.addLabel(str + (this.daddy.blocktype === 'waitseconds' ? ' с' : ''), false);
         } 
         return this.addNumArgument(str);
         
@@ -194,6 +194,8 @@ export default class BlockArg {
 
     addNumArgument (str) {
         var div = newHTML('div', 'numfield', this.daddy.div);
+        if (this.daddy.blocktype === 'waitseconds') div.setAttribute('data-seconds', 'true');
+        div.title = 'Нажмите на число, чтобы изменить его или выбрать случайное';
         if (this.daddy.blocktype == 'repeat') {
             setProps(div.style, {
                 left: (this.daddy.blockshape.width / window.devicePixelRatio - 62 * this.daddy.scale) + 'px',
@@ -203,7 +205,7 @@ export default class BlockArg {
         var ti = newHTML('h3', undefined, div);
         this.input = ti;
         ti.owner = this;
-        ti.textContent = str;
+        this.showNumber(str);
         this.arg = div;
         // Expand the parent div to incorporate the size of the button,
         // else on Android 4.2 the bottom part of the button
@@ -211,6 +213,14 @@ export default class BlockArg {
         div.parentNode.height += 10 * window.devicePixelRatio;
         setCanvasSize(div.parentNode, div.parentNode.width, div.parentNode.height);
         return div;
+    }
+
+    showNumber (value) {
+        const random = String(value)[0] === '?';
+        const label = random ? '1–' + value.slice(1) : value;
+        this.input.textContent = label;
+        if (random) this.input.setAttribute('data-range', 'true');
+        else this.input.removeAttribute('data-range');
     }
 
     addTextArgument (str) {
@@ -249,7 +259,8 @@ export default class BlockArg {
             return;
         }
         this.argValue = val;
-        this.input.textContent = val;
+        if (this.argType === 'n') this.showNumber(val);
+        else this.input.textContent = val;
     }
 
     isText () {

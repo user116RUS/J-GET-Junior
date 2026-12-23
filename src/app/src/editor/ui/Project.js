@@ -548,6 +548,11 @@ export default class Project {
             }
             var dx = b.div.left / b.scale;
             var dy = b.div.top / b.scale;
+            // Keep fixed durations readable by earlier releases.
+            if (bt === 'waitseconds' && isFinite(arg)) {
+                bt = 'wait';
+                arg = Number(arg) * 10;
+            }
             var data = [bt, arg, dx, dy];
             if (loops.indexOf(bt) > -1) {
                 var inside = Project.encodeStrip(b.inside);

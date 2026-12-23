@@ -1,4 +1,5 @@
 import ScratchJr from '../editor/ScratchJr';
+import Ghost from './Ghost';
 import Path from './Path';
 import Paint from './Paint';
 import Camera from './Camera';
@@ -67,7 +68,8 @@ export default class PaintUndo {
         Paint.root.appendChild(SVGTools.toObject(buffer[index]));
         Paint.root.appendChild(gn('draglayer'));
         Paint.root.appendChild(gn('paintgrid'));
-        Paint.setZoomTo(Paint.currentZoom);
+        // Replacing the layer must not alter the viewport transform.
+        Ghost.drawOffscreen();
     }
 
     static record (dontStartStories) {

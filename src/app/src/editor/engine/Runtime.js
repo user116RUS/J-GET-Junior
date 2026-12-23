@@ -68,6 +68,10 @@ export default class Runtime {
             if (!this.thread.isRunning) {
                 return;
             }
+            if (this.thread.waitUntil != null) {
+                if (performance.now() < this.thread.waitUntil) return;
+                this.thread.waitUntil = null;
+            }
             if (this.thread.waitTimer > 0) {
                 this.thread.waitTimer += -1;
                 return;
@@ -163,7 +167,9 @@ export default class Runtime {
                 this.thread.oldblock = this.thread.thisblock;
             }
             Prims.time = (new Date() - 0);
+            const block = this.thread.thisblock;
             token(this.thread);
+            if (this.thread.thisblock !== block) this.thread.rollBlock = null;
         }
     }
 

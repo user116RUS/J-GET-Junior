@@ -116,6 +116,7 @@ export default class Stage {
         this.currentPage.div.style.visibility = 'hidden';
         this.currentPage.setPageSprites('hidden');
         this.currentPage = page;
+        ScratchJr.updateScores();
         this.currentPage.div.style.visibility = 'visible';
         this.currentPage.setPageSprites('visible');
         //  if (page == obj['currentPage'])	 this.currentPage.currentSpriteName = obj[page]["lastSprite"];
@@ -257,6 +258,7 @@ export default class Stage {
 
     setViewPage (page) {
         this.currentPage = page;
+        ScratchJr.updateScores();
         this.currentPage.div.style.visibility = 'visible';
         this.currentPage.setPageSprites('visible');
     }
