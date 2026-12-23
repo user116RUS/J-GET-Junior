@@ -1,4 +1,4 @@
-"""Build from a verified upstream v1.3.2 installer or Classroom fix1 portable ZIP.
+"""Build from a verified upstream v1.3.2 installer or verified Classroom fix1 / ScratchJGET .5 ZIP.
 
 Requires Python lief==1.0.0 for the application icon/version resource update.
 Install compiler tools in a temporary folder with npm install --ignore-scripts
@@ -21,12 +21,17 @@ import zipfile
 def unpack(setup, stage):
     data = setup.read_bytes()
     if setup.suffix.lower() == ".zip":
-        if hashlib.sha256(data).hexdigest() != "0ee921cb56515ee5f6844f12d6a22fa868cbe7ac443419657eadda475f766ade":
-            raise ValueError("Expected the verified ScratchJr Classroom fix1 portable ZIP")
+        folders = {
+            "0ee921cb56515ee5f6844f12d6a22fa868cbe7ac443419657eadda475f766ade": "ScratchJr-Classroom",
+            "b9b6fe37ffff0070994e8306fdc739c1e8c9c9f6b751497364d108f0d78bdcb5": "ScratchJGET",
+        }
+        folder = folders.get(hashlib.sha256(data).hexdigest())
+        if not folder:
+            raise ValueError("Expected verified Classroom fix1 or ScratchJGET .5 ZIP")
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             for item in archive.infolist():
                 if not item.is_dir():
-                    dest = stage / Path(item.filename).relative_to("ScratchJr-Classroom")
+                    dest = stage / Path(item.filename).relative_to(folder)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_bytes(archive.read(item))
         return
@@ -51,7 +56,8 @@ def build(args, stage):
     subprocess.run(["node", Path(__file__).with_name("compile-portable.js"), stage / "resources/app"],
                    env={**os.environ, "NODE_PATH": str(args.compiler.resolve())}, check=True)
     executable = stage / "ScratchJGET.exe"
-    (stage / "ScratchJr.exe").rename(executable)
+    if not executable.exists():
+        (stage / "ScratchJr.exe").rename(executable)
     # The old Squirrel launcher is unused by the per-user NSIS installation.
     (stage / "ScratchJr_ExecutionStub.exe").unlink(missing_ok=True)
     subprocess.run([sys.executable, str(Path(__file__).with_name("update_windows_resources.py")),
@@ -67,7 +73,7 @@ def build(args, stage):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("setup", type=Path, help="Original installer or verified Classroom fix1 portable ZIP")
+    parser.add_argument("setup", type=Path, help="Original installer or verified Classroom fix1 / ScratchJGET .5 portable ZIP")
     parser.add_argument("compiler", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--stage", type=Path, help="Keep a fresh unpacked copy for verification")

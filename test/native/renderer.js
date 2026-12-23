@@ -66,6 +66,22 @@
  }
  function projectSoundChecks(){var helper={exports:{}};new Function('require','module','exports',fs.readFileSync(root+'/project-sounds.js','utf8'))(require,helper,helper.exports);return helper.exports({phase:report.phase,SJ:SJ,Project:Project,report:report,assert:assert,wait:wait,until:until,mouse:mouse,capture:capture,sprite:sprite,target:target,root:root,requireApp:require});}
  if(location.href.indexOf('index.html')>=0){
+  if (process.platform === 'win32' && process.env.JGET_QA_LEGACY === '1') {
+   if (report.phase === 'create') localStorage.appUsage = 'school';
+   else {
+    var button = document.getElementById('downloadUpdate');
+    return until(function(){return button && button.offsetWidth && button.onclick;}, 8000).then(function(){
+     button.click();
+     assert(button.disabled, 'update check started');
+     return until(function(){return !button.disabled && fs.existsSync(root+'/update-check.json');}, 15000);
+    }).then(function(){
+     var dialog = JSON.parse(fs.readFileSync(root+'/update-check.json','utf8'));
+     assert(dialog.detail.indexOf('1.3.2-jget.') >= 0, 'update dialog displays installed version');
+     window.location.href='editor.html?pmd5='+fs.readFileSync(root+'/project-id.txt','utf8')+'&mode=edit';
+     return {navigation:true};
+    });
+   }
+  }
   if(report.phase==='create') IO.createProject({name:'Release QA',version:window.Settings.scratchJrVersion,mtime:Date.now().toString()},function(id){fs.writeFileSync(root+'/project-id.txt',String(id));window.location.href='editor.html?pmd5='+id+'&mode=edit';});
   else window.location.href='editor.html?pmd5='+fs.readFileSync(root+'/project-id.txt','utf8')+'&mode=edit';
   return {navigation:true};
@@ -108,6 +124,25 @@
    var previous=sprite.md5;
    Paint.open(false,sprite.md5,sprite.id,sprite.name,sprite.scale,sprite.w,sprite.h);
    return wait(700).then(function(){
+    if (process.platform !== 'win32') return;
+    var nativeWindow = require('electron').remote.getCurrentWindow();
+    var normal = nativeWindow.getSize();
+    var previousWidth = innerWidth;
+    nativeWindow.setSize(normal[0]+180, normal[1]+50);
+    return until(function(){return innerWidth !== previousWidth;}, 5000).then(function(){
+     return wait(400);
+    }).then(function(){
+     var frame = document.getElementById('paintframe').getBoundingClientRect();
+     var canvas = document.getElementById('maincanvas').getBoundingClientRect();
+     var workspace = document.getElementById('workspacebkg').getBoundingClientRect();
+     report.paintResize = {before:previousWidth, after:innerWidth, width:frame.width, height:frame.height};
+     assert(frame.right === innerWidth && frame.bottom === innerHeight, 'paint fills resized Windows window');
+     assert(Math.abs(canvas.left+canvas.width/2-workspace.left-workspace.width/2)<3 &&
+         Math.abs(canvas.top+canvas.height/2-workspace.top-workspace.height/2)<3, 'Windows canvas recentered');
+     nativeWindow.setSize(normal[0],normal[1]);
+     return wait(400);
+    });
+   }).then(function(){
     var circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
     circle.setAttribute('id','release_qa_circle');circle.setAttribute('cx','30');circle.setAttribute('cy','30');circle.setAttribute('r','12');circle.setAttribute('fill','#ff2458');document.getElementById('layer1').appendChild(circle);
     PaintUndo.record();assert(PaintUndo.hasChanges,'paint editor records a drawing change');

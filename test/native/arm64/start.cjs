@@ -12,9 +12,22 @@ dialog.showErrorBox = (title, body) => {
     console.error(body);
     app.exit(3);
 };
-setTimeout(() => app.exit(4), 35000);
+setTimeout(() => app.exit(4), 50000);
+dialog.showMessageBoxSync = (win, options) => {
+    console.log('UPDATE DIALOG', options.message, options.detail);
+    return 1;
+};
 app.on('browser-window-created', (event, win) => {
     const reopen = PROBE === 'reopen';
+    win.webContents.setBackgroundThrottling(false);
+    win.webContents.on('console-message', async (event, details, message) => {
+        const cmd = event.message || (details && details.message) || message;
+        if (cmd === 'QA compact') win.setSize(1020, 800);
+        if (cmd === 'QA expand') win.setSize(1440, 920);
+        if (cmd === 'QA capture' || cmd === 'QA menu') {
+            fs.writeFileSync(path.join(QA, cmd + '.png'), (await win.webContents.capturePage()).toPNG());
+        }
+    });
     win.setSize(reopen ? 1020 : 1440, reopen ? 800 : 900);
     win.webContents.on('did-finish-load', async () => {
         try {

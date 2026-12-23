@@ -1,5 +1,6 @@
 # Документация ScratchJGET
 
+- [Изменения .6 и установка обновлений](RELEASE-NOTES-1.3.2-jget.6.md).
 - [ScratchJGET .5 для Windows и Apple Silicon](RELEASE-NOTES-1.3.2-jget.5.md).
 - [Сборка и обновления](UPDATES.md).
 - [Предыдущие выпуски — Windows .4, Mac .3](JGET-RELEASE.md).

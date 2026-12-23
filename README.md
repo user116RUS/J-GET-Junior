@@ -8,9 +8,9 @@
 
 Приложение для первых шагов в программировании: собирайте команды из блоков, рисуйте персонажей, создавайте истории и игры. Работает без интернета на Windows и Mac.
 
-**ScratchJGET 1.3.2-jget.5 для Windows x64 и Mac с Apple Silicon.** В этом выпуске появились очки, случайные числа, «Стоп всё», надписи и ластик. Рабочая область занимает всю ширину окна, ожидание теперь задаётся в секундах.
+**ScratchJGET 1.3.2-jget.6 для Windows x64 и Mac с Apple Silicon.** Редактор рисунков подстраивается под размер окна. Чтобы проверить наличие новой версии, нажмите «Скачать обновление» на стартовом экране. Устанавливайте её на каждом компьютере отдельно.
 
-[Пример игры с очками и инструкция по обновлению](docs/RELEASE-NOTES-1.3.2-jget.5.md) · [Все выпуски](https://github.com/user116RUS/J-GET-Junior/releases)
+[Как обновить приложение](docs/RELEASE-NOTES-1.3.2-jget.6.md) · [Все выпуски](https://github.com/user116RUS/J-GET-Junior/releases)
 
 Прежнее название приложения — J-GET Junior. Это самостоятельная модификация ScratchJr и общественного порта [ScratchJr-Desktop](https://github.com/jfo8000/ScratchJr-Desktop).
 
@@ -19,10 +19,10 @@
 | Система | Файл | Установка |
 | --- | --- | --- |
 | Windows x64 | [Скачать ScratchJGET-Setup.exe](https://github.com/user116RUS/J-GET-Junior/releases/latest/download/ScratchJGET-Setup.exe) | Закройте приложение, запустите установщик и используйте ярлык «ScratchJGET». |
-| Mac с Apple Silicon, macOS 13+ | [Скачать приложение ZIP](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.5/ScratchJGET-1.3.2-jget.5-mac-Apple-Silicon.zip) | Распакуйте ZIP и перенесите ScratchJGET.app в «Программы». |
+| Mac с Apple Silicon, macOS 13+ | [Скачать приложение ZIP](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.6/ScratchJGET-1.3.2-jget.6-mac-Apple-Silicon.zip) | Распакуйте ZIP и перенесите ScratchJGET.app в «Программы». |
 | Mac Intel, старый выпуск .3 | [Архив для Intel](https://github.com/user116RUS/J-GET-Junior/releases/download/v1.3.2-jget.3/ScratchJGET-1.3.2-jget.3-mac-Intel.zip) | Новые команды .5 в этой версии недоступны. |
 
-Для работы с новыми блоками обновите все компьютеры в классе до .5. При пересохранении в старой версии проект может потерять новые команды.
+Для работы с новыми блоками обновите все компьютеры в классе до .6. При пересохранении в старой версии проект может потерять новые команды.
 
 Перед обновлением закройте ScratchJGET, J-GET Junior и ScratchJr и сохраните копию всей папки с проектами. Для возврата к прежнему выпуску сохраняйте также старое приложение или установщик и восстанавливайте библиотеку из резервной копии. Сборки не имеют цифровой подписи издателя; при первом запуске система может показать предупреждение.
 

@@ -66,6 +66,10 @@ if (qaLegacy) {
     var qaOriginalMessageBox = qae.dialog.showMessageBox;
     qae.dialog.showMessageBox = function () {
         var options = arguments[0];
+        if (qaStartup.windowCreated && arguments[1] && arguments[1].title === 'ScratchJGET') {
+            qaf.writeFileSync(qap.join(qar, 'update-check.json'), JSON.stringify(arguments[1]));
+            return 1; // Never launch the system browser in CI.
+        }
         if (qaStartup.windowCreated) return qaOriginalMessageBox.apply(qae.dialog, arguments);
         try {
             qaRequire(options && options.title === 'ScratchJGET' && options.type === 'warning' &&

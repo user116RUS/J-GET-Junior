@@ -11,6 +11,7 @@
     n.dispatchEvent(new MouseEvent(what, { bubbles: true, cancelable: true, clientX: x ?? rect.x + rect.width / 2, clientY: y ?? rect.y + rect.height / 2, button: 0, buttons: 1 }));
   };
   if (location.pathname.endsWith("index.html")) {
+    localStorage.appUsage = 'school';
     IO.createProject({ name: "QA", version: Settings.scratchJrVersion, mtime: Date.now().toString() }, (id) => {
       localStorage.qa = id;
       location.href = "editor.html?pmd5=" + id + "&mode=edit";
@@ -59,6 +60,24 @@
     await wait(200);
     expect(el("paintframe").classList.contains("appear"), "opens paint");
     const root = Paint.root;
+    const verifyFit = () => {
+      const area = el('workspacebkg').getBoundingClientRect();
+      const bounds = el('paintframe').getBoundingClientRect();
+      const drawing = root.getBoundingClientRect();
+      const swatch = el('swatches').lastElementChild.getBoundingClientRect();
+      const done = el('donecheck').getBoundingClientRect();
+      expect(bounds.right === innerWidth && bounds.bottom === innerHeight &&
+        done.right > innerWidth - 30 && swatch.bottom <= innerHeight && swatch.right <= innerWidth, 'paint fills ' + innerWidth + 'x' + innerHeight);
+      expect(Math.abs(area.x + area.width / 2 - drawing.x - drawing.width / 2) < 3 &&
+        Math.abs(area.y + area.height / 2 - drawing.y - drawing.height / 2) < 3 &&
+        drawing.width <= area.width && drawing.height <= area.height &&
+        Math.max(drawing.width/area.width, drawing.height/area.height) > 0.94, 'canvas centered and fitted');
+    };
+    verifyFit();
+    console.log('QA compact');
+    await wait(600);
+    expect(innerWidth < 1100, 'window narrowed');
+    verifyFit();
     const clickTool = (key) => mouse(document.querySelector('[key="' + key + '"]'));
     const rect = root.getBoundingClientRect(), x = rect.x + 100, y = rect.y + 120;
     clickTool("rect");
@@ -88,6 +107,12 @@
     expect(!el("layer1").querySelector("[mask]") && before === el("maincanvas").style.transform, "undo stable");
     mouse(el("id_predo"));
     expect(el("layer1").querySelector("[mask]") && before === el("maincanvas").style.transform, "redo stable");
+    console.log('QA expand');
+    await wait(700);
+    expect(innerWidth > 1300 && text.textContent === 'Звёзды' && el('layer1').querySelector('[mask]'), 'resize preserves work');
+    verifyFit();
+    console.log('QA capture');
+    await wait(250);
     const xml = SVGTools.saveShape(el("layer1"), 432, 384);
     btoa(xml);
     expect(xml.includes("<mask") && xml.includes("&#"), "save svg");
@@ -109,6 +134,7 @@
     await wait(250);
     expect(el("paintframe").classList.contains("appear") && Paint.workspaceWidth === 480, "new backdrop");
     clickTool("lettering");
+    verifyFit();
     mouse(root);
     document.querySelector(".paint-caption input").value = "Уровень 1";
     document.querySelector(".paint-caption").requestSubmit();

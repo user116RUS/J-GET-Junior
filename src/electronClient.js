@@ -53,6 +53,13 @@ debugLog('electronClient debugLog enabled =======================');
 
 
 // reload the projects if the database has been reloaded off disk.
+ipcRenderer.on('update-finished', () => {
+    const button = document.getElementById('downloadUpdate');
+    if (!button) return;
+    button.disabled = false;
+    button.textContent = 'Скачать обновление';
+});
+
 ipcRenderer.on('databaseRestored', function() {
     // same as homeGoBack - reload the projects
     window.location.href = 'index.html?back=yes';
@@ -71,6 +78,15 @@ function requestStorage(channel, ...args) {
 }
 
 class ElectronDesktopInterface {
+
+    checkForUpdates () {
+        const button = document.getElementById('downloadUpdate');
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'Проверяем…';
+        }
+        ipcRenderer.send('check-for-updates');
+    }
 
     onEditorClose(save) {
         ipcRenderer.on('save-before-close', (event, discardDrawing) => {

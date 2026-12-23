@@ -272,9 +272,15 @@ app.on('ready', () => {
   }  
   
 
+  const checkForUpdates = require('./updates').createChecker(require('electron'), () => win);
+  ipcMain.on('check-for-updates', event => {
+    if (win && event.sender === win.webContents) checkForUpdates();
+  });
   template.push({
     label: 'Справка',
     submenu: [{
+      label: 'Скачать обновление…', click: checkForUpdates
+    }, {
       label: 'Обновления ScratchJGET на GitHub…',
       click: () => shell.openExternal('https://github.com/user116RUS/J-GET-Junior/releases')
     }, {label: 'Версия ' + app.getVersion(), enabled: false}]

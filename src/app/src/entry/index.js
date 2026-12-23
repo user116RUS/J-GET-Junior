@@ -68,6 +68,11 @@ function indexLoadOptions () {
 }
 
 function indexLoadStart (afterUsage) {
+    const update = gn('downloadUpdate');
+    if (update && window.tablet && window.tablet.checkForUpdates) {
+        update.hidden = false;
+        update.onclick = () => window.tablet.checkForUpdates();
+    }
     gn('authors').className = 'credits hide';
     gn('authorsText').className = 'creditsText hide';
 

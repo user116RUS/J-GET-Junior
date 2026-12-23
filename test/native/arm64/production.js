@@ -1,6 +1,16 @@
 (async () => {
   if (location.pathname.endsWith("index.html")) {
     if (!document.getElementById("startcode").onmousedown) throw Error("splash failed");
+    await new Promise(resolve => setTimeout(resolve, 2450));
+    const button = document.getElementById('downloadUpdate');
+    if (!button.offsetWidth || !button.onclick) throw Error('missing update button');
+    console.log('QA menu');
+    await new Promise(resolve => setTimeout(resolve, 250));
+    button.click();
+    if (!button.disabled) throw Error('no update request');
+    for (let i=0; i<120 && button.disabled; i++) await new Promise(resolve => setTimeout(resolve, 100));
+    if (button.disabled) throw Error('updater did not finish');
+    console.log('PASS update IPC and button');
     location.href = "editor.html?pmd5=" + localStorage.qa + "&mode=edit";
     return "navigate";
   }

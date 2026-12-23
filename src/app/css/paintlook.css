@@ -1,11 +1,14 @@
 .paintframe {
-    position: absolute;
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow: hidden;
     z-index: 10000;
     background: url('../assets/pagebkg.png');
     background-size: 100%;
     display: none;
-    width: ${css_vw(100)};
-    height: ${css_vh(100)};
+    width: 100vw;
+    height: 100vh;
     -moz-user-select: -moz-none;
     -khtml-user-select: none;
     -webkit-user-select: none;
@@ -19,27 +22,27 @@
 /*name*/
 
 .spriteform {
-    margin: ${css_vh(0.65)} auto;
+    margin: 0.65vh auto;
     position: relative;
-    top:  ${css_vh(0.65)};
-    width: ${css_vh(31.25)};
-    height: ${css_vh(6.51)};
+    top:  0.65vh;
+    width: 31.25vh;
+    height: 6.51vh;
 }
 
 .spriteform input{
     text-align: center;
     color: #929497;
     font-family: Verdana;
-    font-size: ${css_vh(2.60)};
+    font-size: 2.60vh;
     cursor: default;
-    padding: ${css_vh(0.26)};
-    padding-left: ${css_vh(0.65)};
-    border: ${css_vh(0.13)} solid #808080;
+    padding: 0.26vh;
+    padding-left: 0.65vh;
+    border: 0.13vh solid #808080;
     -webkit-border-radius: ${32 * scaleMultiplier}px;
-    outline: ${css_vh(0.00)};
+    outline: 0.00vh;
     background: white;
-    width: ${css_vh(31.25)};
-    height: ${css_vh(5.21)};
+    width: 31.25vh;
+    height: 5.21vh;
 }
 
 spriteform.on {visibility: hidden;};
@@ -52,8 +55,8 @@ spriteform.off {visibility: hidden; };
     width: 432px;
     height: 384px;
     z-index: 4;
-    top: ${css_vh(0.00)};
-    left: ${css_vh(0.00)};
+    top: 0.00vh;
+    left: 0.00vh;
     cursor: default;
     background: #F5F2F7;
     -webkit-transform-style: preserve-3d;
@@ -65,19 +68,19 @@ spriteform.off {visibility: hidden; };
 
 *.paintop {
     position: absolute;
-    padding: ${css_vh(0.00)};
-    margin: ${css_vh(0.00)};
-    width: ${css_vw(100)};
-    height: ${css_vh(8.33)};
+    padding: 0.00vh;
+    margin: 0.00vh;
+    width: 100vw;
+    height: 8.33vh;
 }
 
 .paintdone {
     float: right;
     display: block;
-    margin: ${css_vh(0.65)} ${css_vh(0.65)} ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(8.46)};
-    height: ${css_vh(8.46)};
+    margin: 0.65vh 0.65vh 0.00vh;
+    padding: 0.00vh;
+    width: 8.46vh;
+    height: 8.46vh;
     background: url('../assets/paint/ok.svg');
     background-size: 100%;
     -webkit-user-select: none;
@@ -95,31 +98,31 @@ spriteform.off {visibility: hidden; };
     position: fixed;
     top: 0;
     left: 0;
-    height: ${css_vh(10.29)};
-    width: ${css_vw(100)};
+    height: 10.29vh;
+    width: 100vw;
     overflow: hidden;
     text-shadow: none;
     background: none;
-    border: ${css_vh(0.00)} solid black;
+    border: 0.00vh solid black;
 }
 
 .actions .photobuttons {
     float: right;
     display: block;
-    margin: ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(10.29)};
-    height: ${css_vh(10.29)};
+    margin: 0.00vh;
+    padding: 0.00vh;
+    width: 10.29vh;
+    height: 10.29vh;
 }
 
 .flipcamera {
     float: right;
     position: relative;
     display: /*block;*/ none;
-    margin: ${css_vh(0.00)};
-    width: ${css_vh(10.29)};
-    height: ${css_vh(10.29)};
-    margin: ${css_vh(0.65)};
+    margin: 0.00vh;
+    width: 10.29vh;
+    height: 10.29vh;
+    margin: 0.65vh;
     background: url('../assets/paint/cameraFlip.svg');
     background-size: 100%;
 }
@@ -132,10 +135,10 @@ spriteform.off {visibility: hidden; };
 .cameraclose {
     float: left;
     display: block;
-    margin: ${css_vh(0.00)};
-    width: ${css_vh(10.29)};
-    height: ${css_vh(10.29)};
-    margin: ${css_vh(0.65)};
+    margin: 0.00vh;
+    width: 10.29vh;
+    height: 10.29vh;
+    margin: 0.65vh;
     background: url('../assets/paint/cameraExit.svg');
     background-size: 100%;
 }
@@ -146,15 +149,15 @@ spriteform.off {visibility: hidden; };
 
 .snapshot-container {
     position: absolute;
-    bottom: ${css_vh(1.30)};
-    height: ${css_vh(10.29)};
+    bottom: 1.30vh;
+    height: 10.29vh;
     width: 100%;
     pointer-events: auto;
 }
 
 .snapshot {
-    width: ${css_vh(10.29)};
-    height: ${css_vh(10.29)};
+    width: 10.29vh;
+    height: 10.29vh;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
@@ -173,25 +176,25 @@ spriteform.off {visibility: hidden; };
 .paintundo {
     float: left;
     position: relative;
-    margin:  ${css_vh(0.78)} ${css_vh(0.65)} ${css_vh(0.00)};
-    width: ${css_vh(23.44)};
-    height: ${css_vh(8.07)};
+    margin:  0.78vh 0.65vh 0.00vh;
+    width: 23.44vh;
+    height: 8.07vh;
 }
 
 
 .undocircle{
     display: inline-block;
     position: relative;
-    margin: ${css_vh(0.00)} ${css_vh(1.30)} ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(8.46)};
-    height: ${css_vh(8.33)};
+    margin: 0.00vh 1.30vh 0.00vh;
+    padding: 0.00vh;
+    width: 8.46vh;
+    height: 8.33vh;
 }
 
 .undo {
     position: relative;
-    width: ${css_vh(8.46)};
-    height: ${css_vh(8.33)};
+    width: 8.46vh;
+    height: 8.33vh;
     background: url('../assets/paint/undoOff.svg');
     background-size: 100%;
     -webkit-user-select: none;
@@ -199,8 +202,8 @@ spriteform.off {visibility: hidden; };
 
 .redo {
     position: relative;
-    width: ${css_vh(8.46)};
-    height: ${css_vh(8.33)};
+    width: 8.46vh;
+    height: 8.33vh;
     background: url('../assets/paint/redoOff.svg');
     background-size: 100%;
     -webkit-user-select: none;
@@ -251,38 +254,38 @@ spriteform.off {visibility: hidden; };
 
 *.innerpaint {
     position: absolute;
-    top: ${css_vh(8.33)};
-    padding: ${css_vh(0.00)};
-    margin: ${css_vh(0.00)};
-    width: ${css_vw(100)};
-    height: ${css_vh(76.56)};
+    top: 8.33vh;
+    padding: 0.00vh;
+    margin: 0.00vh;
+    width: 100vw;
+    height: 76.56vh;
 }
 
 *.side {
     position: absolute;
-    right: ${css_vw(2)};
-    top: ${css_vh(8.25)};
-    margin: ${css_vh(1.56)} ${css_vh(0.00)} 0;
-    padding: ${css_vh(0.00)} ${css_vh(0.39)} ${css_vh(0.00)};
-    width: ${css_vh(10.42)};
-    height: ${css_vh(65.18)};
+    right: 2vw;
+    top: 8.25vh;
+    margin: 1.56vh 0.00vh 0;
+    padding: 0.00vh 0.39vh 0.00vh;
+    width: 10.42vh;
+    height: 65.18vh;
     overflow: hidden;
     z-index: 100;
 }
 
 *.side.up {
-    top: ${css_vh(3)};
-    height: ${css_vh(73.18)};
-    left: ${css_vw(2.00)};
+    top: 3vh;
+    height: 73.18vh;
+    left: 2.00vw;
 }
 
 *.paintpalette {
     display: inline-block;
     position: absolute;
-    margin: ${css_vh(0.00)};
-    margin-bottom: ${css_vh(0.65)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(10.42)};
+    margin: 0.00vh;
+    margin-bottom: 0.65vh;
+    padding: 0.00vh;
+    width: 10.42vh;
     overflow: hidden;
     height: 100%;
 }
@@ -290,54 +293,54 @@ spriteform.off {visibility: hidden; };
 *.paintpalette .section {
     display: inline-block;
     position: absolute;
-    top: ${css_vh(0)};
+    top: 0vh;
 }
 
 *.paintpalette .section.space {
-    margin-top: ${css_vh(3.13)};
-    top: ${css_vh(33)};
+    margin-top: 3.13vh;
+    top: 33vh;
 }
 
 *.paintpalette.short {
     display: inline-block;
     position: absolute;
-    margin: ${css_vh(0.65)} ${css_vh(0.00)} ${css_vh(0.65)};
-    height: ${css_vh(16.67)};
+    margin: 0.65vh 0.00vh 0.65vh;
+    height: 16.67vh;
 }
 
 *.paintpalette.short#selectortools {
-    top: ${css_vh(0)};
+    top: 0vh;
 }
 
 *.paintpalette.short#edittools {
-    top: ${css_vh(19.4)};
+    top: 19.4vh;
 }
 
 *.paintpalette.short#filltools {
-    top: ${css_vh(38.7)};
+    top: 38.7vh;
 }
 
 *.paintpalette.medium {
     display: inline-block;
     position: relative;
-    margin: ${css_vh(0.65)} ${css_vh(0.00)} ${css_vh(0.65)};
-    height: ${css_vh(25.00)};
+    margin: 0.65vh 0.00vh 0.65vh;
+    height: 25.00vh;
 }
 
 *.paintpalette.single {
     display: inline-block;
     position: relative;
-    margin: ${css_vh(0.65)} ${css_vh(0.00)} ${css_vh(0.65)};
-    height: ${css_vh(8.33)};
+    margin: 0.65vh 0.00vh 0.65vh;
+    height: 8.33vh;
 }
 
 /* left tools */
 
 *.paintpalette .element{
-    margin: ${css_vh(0.00)} ${css_vh(1.30)} ${css_vh(1.0)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(7.81)};
-    height: ${css_vh(7.16)};
+    margin: 0.00vh 1.30vh 1.0vh;
+    padding: 0.00vh;
+    width: 7.81vh;
+    height: 7.16vh;
 }
 
 *.paintpalette .element.first{}
@@ -352,8 +355,8 @@ spriteform.off {visibility: hidden; };
 
 *.tool {
     position: absolute;
-    width: ${css_vh(8.33)};
-    height: ${css_vh(8.33)};
+    width: 8.33vh;
+    height: 8.33vh;
 }
 
 *.tool.path.on {
@@ -442,7 +445,7 @@ spriteform.off {visibility: hidden; };
 *.paintpalette   hr{
     position: relative;
     margin: 0 auto;
-    height: ${css_vh(0.26)};
+    height: 0.26vh;
     border: 0;
     box-shadow: inset 0 ${4 * scaleMultiplier}px ${4 * scaleMultiplier}px -${4 * scaleMultiplier}px rgba(166, 168, 171, 0.7);
 }
@@ -450,10 +453,10 @@ spriteform.off {visibility: hidden; };
 *.paintpalette .pensizeholder {
     display: inline-block;
     position: relative;
-    margin: ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(10.42)};
-    height: ${css_vh(5.86)};
+    margin: 0.00vh;
+    padding: 0.00vh;
+    width: 10.42vh;
+    height: 5.86vh;
 }
 
 *.paintpalette .pensizeholder.off {background: none;}
@@ -465,41 +468,41 @@ spriteform.off {visibility: hidden; };
 
 *.paintpalette .pensizeholder .line {
     position: absoulte;
-    margin: ${css_vh(2.60)} ${css_vh(1.56)} ${css_vh(0.00)};
-    width: ${css_vh(7.03)};
-    height: ${css_vh(0.13)};
+    margin: 2.60vh 1.56vh 0.00vh;
+    width: 7.03vh;
+    height: 0.13vh;
     background: #080808;
     -webkit-box-shadow: ${2 * scaleMultiplier}px ${2 * scaleMultiplier}px ${5 * scaleMultiplier}px rgba(0, 0, 0, 0.3);
 }
 
 *.paintpalette .pensizeholder .line.t0 {
-    margin: ${css_vh(2.60)} ${css_vh(1.56)} ${css_vh(0.00)};
-    height: ${css_vh(0.26)};
+    margin: 2.60vh 1.56vh 0.00vh;
+    height: 0.26vh;
 }
 
 *.paintpalette .pensizeholder .line.t1 {
-    margin: ${css_vh(2.60)} ${css_vh(1.56)} ${css_vh(0.00)};
-    height: ${css_vh(0.26)};
+    margin: 2.60vh 1.56vh 0.00vh;
+    height: 0.26vh;
 }
 
 *.paintpalette .pensizeholder .line.t2 {
-    margin: ${css_vh(2.47)} ${css_vh(1.56)} ${css_vh(0.00)};
-    height: ${css_vh(0.52)};
+    margin: 2.47vh 1.56vh 0.00vh;
+    height: 0.52vh;
 }
 
 *.paintpalette .pensizeholder .line.t3 {
-    margin: ${css_vh(2.08)} ${css_vh(1.56)} ${css_vh(0.00)};
-    height: ${css_vh(1.04)};
+    margin: 2.08vh 1.56vh 0.00vh;
+    height: 1.04vh;
 }
 
 *.paintpalette .pensizeholder .line.t4 {
-    margin: ${css_vh(1.82)} ${css_vh(1.56)} ${css_vh(0.00)};
-    height: ${css_vh(2.08)};
+    margin: 1.82vh 1.56vh 0.00vh;
+    height: 2.08vh;
 }
 
 .swatchpalette-container {
     position: absolute;
-    top: ${css_vh(84.90)};
+    top: 84.90vh;
     width: 100%;
     pointer-events: auto;
 }
@@ -507,8 +510,8 @@ spriteform.off {visibility: hidden; };
 *.swatchpalette {
     margin-left: auto;
     margin-right: auto;
-    width: ${css_vh(130.21)};
-    height: ${css_vh(13.54)};
+    width: 131vh;
+    height: 13.54vh;
 }
 
 /*swatches */
@@ -516,10 +519,10 @@ spriteform.off {visibility: hidden; };
 *.swatchbucket {
     display: inline-block;
     position: relative;
-    margin: ${css_vh(-0.52)} ${css_vh(0.00)} ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(6.51)};
-    height: ${css_vh(7.03)};
+    margin: -0.52vh 0.00vh 0.00vh;
+    padding: 0.00vh;
+    width: 6.51vh;
+    height: 7.03vh;
     -webkit-user-select: none;
 }
 
@@ -527,24 +530,24 @@ spriteform.off {visibility: hidden; };
     position: absolute;
     margin: ${5 * scaleMultiplier}px ${5 * scaleMultiplier}px 0px;
     padding: 0px;
-    width: ${css_vh(5.21)};
-    height: ${css_vh(5.21)};
+    width: 5.21vh;
+    height: 5.21vh;
     background-image: -webkit-linear-gradient(top,#666,#fff);
     -webkit-box-shadow: 0px ${3 * scaleMultiplier}px ${5 * scaleMultiplier}px #333;
-    -webkit-border-radius: ${css_vh(3.13)};
+    -webkit-border-radius: 3.13vh;
     -webkit-user-select: none;
 }
 
 *.splasharea {
     position: absolute;
-    margin:  ${css_vh(0.00)};
-    padding: ${css_vh(0.00)};
-    width: ${css_vh(6.51)};
-    height: ${css_vh(7.03)};
+    margin:  0.00vh;
+    padding: 0.00vh;
+    width: 6.51vh;
+    height: 7.03vh;
 }
 
 *.splasharea img {
-    height: ${css_vh(7.03)};
+    height: 7.03vh;
 }
 
 *.splasharea.off {display: none;}
@@ -552,48 +555,58 @@ spriteform.off {visibility: hidden; };
 
 .swatchcolor {
     position: absolute;
-    top: ${css_vh(0.26)};
-    left: ${css_vh(0.26)};
-    width: ${css_vh(4.69)};
-    height: ${css_vh(4.69)};
+    top: 0.26vh;
+    left: 0.26vh;
+    width: 4.69vh;
+    height: 4.69vh;
     background: yellow;
-    -webkit-border-radius: ${css_vh(3.13)};
+    -webkit-border-radius: 3.13vh;
+}
+
+/* Keep all 40 colours in two rows even in a tall window. */
+@media (max-aspect-ratio: 4/3) {
+    .swatchpalette { width: 100vw; }
+    .swatchbucket { width: 5vw; }
+    .swatchframe { width: 4vw; height: 4vw; margin: 0.5vw; }
+    .swatchcolor { width: 3.6vw; height: 3.6vw; top: 0.2vw; left: 0.2vw; }
+    .splasharea, .splasharea img { width: 5vw; height: 5vw; }
 }
 
 /* Workspace */
 
 .workspacebkg-container {
     position: absolute;
-    top: ${css_vh(0.65)};
-    left: ${css_vh(0)};
+    top: 0.65vh;
+    left: 0vh;
     width: 100%;
     pointer-events: auto;
 }
 
 .workspacebkg {
+    position: relative;
     margin-left: auto;
     margin-right: auto;
     background: #ffffff;
-    border: ${css_vh(0.13)} solid #b0b1b1;
-    width: 78%;
-    height: ${css_vh(74.48)};
+    border: 0.13vh solid #b0b1b1;
+    width: calc(96vw - 24vh);
+    height: 74.48vh;
     overflow: hidden;
     -webkit-border-radius: ${4 * scaleMultiplier}px;
     -webkit-box-shadow: inset 0 0 ${4 * scaleMultiplier}px #b0b1b1;
 }
 
 .canvasbkg {
-    width: ${css_vh(62.50)};
-    height: ${css_vh(46.88)};
+    width: 62.50vh;
+    height: 46.88vh;
     background-color: #F5F2F7;
     position: absolute;
-    border: ${css_vh(0.13)} solid #b0b1b1;
+    border: 0.13vh solid #b0b1b1;
 }
 
 div.toolbox{
     position: absolute;
     background: #f1f1f2;
-    border: ${css_vh(0.26)} groove #B9BBBD;
+    border: 0.26vh groove #B9BBBD;
     opacity: 0.5;
 }
 
@@ -601,14 +614,14 @@ div.boxbkg{
     background-color: #f1f1f2;
     display: inline-block;
     vertical-align: top;
-    margin: ${css_vh(0.13)};
-    padding: ${css_vh(0.00)};
+    margin: 0.13vh;
+    padding: 0.00vh;
 }
 
-.paintpalette.short#edittools { top: ${css_vh(16.6)}; }
-.paintpalette.short#drawtools { top: ${css_vh(33.2)}; }
-.paintpalette.short#filltools { top: ${css_vh(49.8)}; }
-.paintframe .side:not(.up) { height: ${css_vh(67)}; }
+.paintpalette.short#edittools { top: 16.6vh; }
+.paintpalette.short#drawtools { top: 33.2vh; }
+.paintpalette.short#filltools { top: 49.8vh; }
+.paintframe .side:not(.up) { height: 67vh; }
 .tool.lettering, .tool.eraser {
     background: white;
     border: 3px solid #b1bac1;
@@ -616,10 +629,10 @@ div.boxbkg{
     box-sizing: border-box;
     box-shadow: 0 2px 0 #bac0c7;
     cursor: pointer;
-    width: ${css_vh(7.5)};
-    height: ${css_vh(7.5)};
+    width: 7.5vh;
+    height: 7.5vh;
     text-align: center;
-    font: bold ${css_vh(3.5)}/${css_vh(6.9)} Arial;
+    font: bold 3.5vh/6.9vh Arial;
     color: #265777;
 }
 .tool.lettering:before { content: 'Аа'; }

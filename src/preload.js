@@ -12,10 +12,10 @@ contextBridge.exposeInMainWorld('desktopIPC', {
         return ipcRenderer.sendSync(channel, ...args);
     },
     send (channel, result) {
-        if (channel === 'editor-ready' || channel === 'editor-close-result') ipcRenderer.send(channel, result);
+        if (channel === 'check-for-updates' || channel === 'editor-ready' || channel === 'editor-close-result') ipcRenderer.send(channel, result);
     },
     on (channel, callback) {
-        if (channel === 'databaseRestored' || channel === 'save-before-close') {
+        if (channel === 'update-finished' || channel === 'databaseRestored' || channel === 'save-before-close') {
             ipcRenderer.on(channel, (event, arg) => callback(null, arg));
         }
     }

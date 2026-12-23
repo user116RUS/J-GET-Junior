@@ -141,11 +141,10 @@ export default class Paint {
     //Opening and Layout
     ///////////////////////////////////////////
 
-    static init (w, h) {
+    static init () {
         window.addEventListener('scratchjr-storage-error', Paint.storageError);
         paintFrame = document.getElementById('paintframe');
-        paintFrame.style.width = w + 'px';
-        paintFrame.style.height = h + 'px';
+        window.addEventListener('resize', Paint.resizeWorkspace);
         BlockSpecs.loadCount++;
         IO.requestFromServer('assets/paint/splash.svg', Paint.setSplash);
         BlockSpecs.loadCount++;
@@ -543,10 +542,24 @@ export default class Paint {
         return gn('maincanvas').dy;
     }
 
+    static resizeWorkspace () {
+        if (!paintFrame.classList.contains('appear') || !root) return;
+        // Only the CSS transform changes. Drawing coordinates and undo history stay intact.
+        const area = gn('workspacebkg');
+        const canvas = gn('maincanvas');
+        if (!area || !canvas || !area.clientWidth || !area.clientHeight) return;
+        canvas.dx = (area.clientWidth - workspaceWidth) / 2;
+        canvas.dy = (area.clientHeight - workspaceHeight) / 2;
+        Paint.setCanvasTransform(Paint.fitScale());
+    }
+
+    static fitScale () {
+        const area = gn('workspacebkg');
+        return Math.min(area.clientWidth / (workspaceWidth + 10), area.clientHeight / (workspaceHeight + 10));
+    }
+
     static scaleToFit () {
-        var dh = root.parentNode.parentNode.offsetHeight / (workspaceHeight + 10);
-        var dw = root.parentNode.parentNode.offsetWidth / (workspaceWidth + 10);
-        Paint.setZoomTo(Math.min(dw, dh));
+        Paint.setZoomTo(Paint.fitScale());
     }
 
     static dragBackground (evt) {
@@ -1070,9 +1083,7 @@ export default class Paint {
         workspaceWidth = ow;
         workspaceHeight = oh;
         Paint.setUpCanvasArea();
-        var dh = root.parentNode.parentNode.offsetHeight / (workspaceHeight + 10);
-        var dw = root.parentNode.parentNode.offsetWidth / (workspaceWidth + 10);
-        Paint.setZoomTo(Math.min(dw, dh));
+        Paint.scaleToFit();
         document.forms.spriteform.style.visibility = 'hidden';
         if (currentMd5) {
             Paint.loadBackground(currentMd5);
@@ -1143,9 +1154,7 @@ export default class Paint {
             Paint.reassingIds(gn('layer1'));
         } // make sure there are unique mask names
         //	gn("layer1").childNodes[0].setAttribute('id', "staticbkg");
-        var dh = root.parentNode.parentNode.offsetHeight / (workspaceHeight + 10);
-        var dw = root.parentNode.parentNode.offsetWidth / (workspaceWidth + 10);
-        Paint.setZoomTo(Math.min(dw, dh));
+        Paint.scaleToFit();
         PaintUndo.record(true);
         if (!nativeJr) {
             Paint.selectButton('paintbucket');
@@ -1171,9 +1180,7 @@ export default class Paint {
                 Math.round(Number(root.getAttribute('width')) * currentZoom),
                 Math.round(Number(root.getAttribute('height')) * currentZoom)
             );
-            var dh = root.parentNode.parentNode.offsetHeight / (workspaceHeight + 10);
-            var dw = root.parentNode.parentNode.offsetWidth / (workspaceWidth + 10);
-            Paint.setZoomTo(Math.min(dw, dh));
+            Paint.scaleToFit();
             PaintUndo.record(true);
         }
     }
